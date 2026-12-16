@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="google" content="notranslate">
-<title>O.R.D.E.M. // Terminal de Operações v0.5</title>
+<title>O.R.D.E.M. // Terminal de Operações v0.6</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
@@ -55,7 +55,6 @@
   ::-webkit-scrollbar-thumb { background: #292938; border-radius: 999px; }
   ::-webkit-scrollbar-thumb:hover { background: #3b3b50; }
 
-  /* ===== TELA DE ACESSO / SELEÇÃO DE PAPEL ===== */
   .gate-screen {
     position: fixed;
     inset: 0;
@@ -205,7 +204,6 @@
     color: #fca5a5;
   }
 
-  /* ===== ESTRUTURA PRINCIPAL ===== */
   .workspace {
     display: none;
     width: 100%;
@@ -296,15 +294,8 @@
     font-size: 0.76rem;
   }
 
-  .role-badge-gm {
-    color: var(--crimson-bright);
-    font-weight: 700;
-  }
-
-  .role-badge-player {
-    color: var(--san);
-    font-weight: 700;
-  }
+  .role-badge-gm { color: var(--crimson-bright); font-weight: 700; }
+  .role-badge-player { color: var(--san); font-weight: 700; }
 
   .agent-list {
     flex: 1;
@@ -360,13 +351,8 @@
   }
 
   .credits-box strong { color: var(--ink); font-weight: 600; }
-  .version-tag {
-    color: var(--crimson-bright);
-    font-weight: 700;
-    font-size: 0.68rem;
-  }
+  .version-tag { color: var(--crimson-bright); font-weight: 700; font-size: 0.68rem; }
 
-  /* ===== BOTÕES & CAMPOS ===== */
   .btn {
     background: var(--bg-surface);
     color: var(--ink);
@@ -434,7 +420,6 @@
     border-color: var(--crimson);
   }
 
-  /* ===== ÁREA CENTRAL ===== */
   .main {
     flex: 1;
     overflow-y: auto;
@@ -631,7 +616,6 @@
     .defenses-grid { grid-template-columns: repeat(2, 1fr); }
   }
 
-  /* ===== NAVEGAÇÃO POR ABAS ===== */
   .tab-strip {
     display: flex;
     gap: 6px;
@@ -689,6 +673,16 @@
     border-radius: 8px;
     padding: 6px 10px;
     font-size: 0.82rem;
+  }
+
+  .crit-pill {
+    font-size: 0.72rem;
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: rgba(225, 29, 72, 0.14);
+    border: 1px solid rgba(225, 29, 72, 0.35);
+    color: var(--crimson-bright);
+    font-weight: 700;
   }
 
   .skills-grid {
@@ -752,7 +746,6 @@
     font-size: 0.82rem;
   }
 
-  /* ===== PAINEL LATERAL DE ROLAGENS ===== */
   .roll-drawer {
     width: 300px;
     background: var(--bg-elevated);
@@ -822,7 +815,7 @@
   <!-- TELA 1: ENTRAR OU CRIAR MESA -->
   <section class="gate-screen" id="gateScreen">
     <div class="gate-card">
-      <div class="gate-badge">● ORDEM PARANORMAL // VERSÃO 0.5</div>
+      <div class="gate-badge">● ORDEM PARANORMAL // VERSÃO 0.6</div>
       <div class="gate-heading">
         <h1 class="display" id="gateTitle">Entrar na Mesa</h1>
         <p id="gateSubtitle">Digite o ID e a senha de uma mesa já existente para escolher seu papel e agente.</p>
@@ -920,7 +913,7 @@
             <small style="display:block; font-size:0.6rem; text-transform:uppercase; letter-spacing:0.06em; color:var(--ink-dim);">Criador</small>
             <strong>Emanuel Porfirio</strong>
           </div>
-          <span class="version-tag mono">Versão 0.5</span>
+          <span class="version-tag mono">Versão 0.6</span>
         </div>
       </div>
     </aside>
@@ -1102,19 +1095,40 @@
         <div class="skills-grid" id="skillsContainer"></div>
       </section>
 
-      <!-- ABA 2: DANO -->
+      <!-- ABA 2: DANO & ARMAS DE ORDEM -->
       <section class="tab-pane panel" id="tab_damage">
         <div class="panel-header">
-          <span class="panel-title">Rolagem de Dano</span>
-          <button type="button" class="btn btn-sm btn-crimson" onclick="addDamageEntry()">+ Novo Dano</button>
+          <span class="panel-title">Arsenal & Rolagem de Dano</span>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm" onclick="addAllWeaponsToAgent()">+ Carregar Todas as Armas</button>
+            <button type="button" class="btn btn-sm btn-crimson" onclick="addDamageEntry()">+ Dano Manual</button>
+          </div>
         </div>
+
         <div class="selector-bar">
-          <label for="selectedDamageRoll">Dano salvo:</label>
-          <select id="selectedDamageRoll" style="min-width:185px;"></select>
-          <label for="customDamageFormula">Fórmula:</label>
-          <input type="text" class="mono" id="customDamageFormula" placeholder="Ex: 2d10+4" style="width:155px;">
-          <button type="button" class="btn btn-sm btn-crimson" onclick="rollSelectedDamage()">Rolar Dano</button>
+          <label for="weaponCatalogSelect">Arma de Ordem:</label>
+          <select id="weaponCatalogSelect" style="min-width:230px;" onchange="syncWeaponPreview()"></select>
+          <span class="crit-pill mono" id="weaponCatalogInfo">1d4 • Margem 19 • x2</span>
+          <button type="button" class="btn btn-sm btn-crimson" onclick="addWeaponFromCatalog()">Adicionar Arma</button>
         </div>
+
+        <div class="selector-bar">
+          <label for="selectedDamageRoll">Arma / Dano:</label>
+          <select id="selectedDamageRoll" style="min-width:190px;" onchange="onSelectDamageChange()"></select>
+          <label for="customDamageFormula">Fórmula:</label>
+          <input type="text" class="mono" id="customDamageFormula" placeholder="Ex: 2d8+4" style="width:125px;">
+          <label for="damageMultInput">Crítico:</label>
+          <select id="damageMultInput" class="mono" style="width:68px;">
+            <option value="2">x2</option>
+            <option value="3">x3</option>
+            <option value="4">x4</option>
+          </select>
+          <label for="threatBonusInput">Bônus Margem:</label>
+          <input type="number" class="mono" id="threatBonusInput" value="0" title="Ex: -2 reduz margem de 20 para 18" style="width:64px;">
+          <button type="button" class="btn btn-sm btn-crimson" onclick="rollSelectedDamage(false)">Rolar Dano</button>
+          <button type="button" class="btn btn-sm" onclick="rollSelectedDamage(true)">Rolar Crítico</button>
+        </div>
+
         <div class="stack" id="damageContainer"></div>
       </section>
 
@@ -1220,10 +1234,59 @@
     { name: "Tecnologia", attr: "INT" }, { name: "Vontade", attr: "PRE" }
   ];
 
+  // Catálogo base de armas do Ordem Paranormal RPG (dano, margem de ameaça, multiplicador e tipo)
+  const WEAPON_CATALOG = [
+    { name: "Faca", formula: "1d4", critRange: 19, critMult: 2, type: "Corte" },
+    { name: "Martelo", formula: "1d6", critRange: 20, critMult: 2, type: "Impacto" },
+    { name: "Punhal", formula: "1d4", critRange: 19, critMult: 3, type: "Perfuração" },
+    { name: "Bastão", formula: "1d6", critRange: 20, critMult: 2, type: "Impacto" },
+    { name: "Machete", formula: "1d6", critRange: 19, critMult: 2, type: "Corte" },
+    { name: "Lança", formula: "1d6", critRange: 20, critMult: 2, type: "Perfuração" },
+    { name: "Cajado", formula: "1d6", critRange: 20, critMult: 2, type: "Impacto" },
+    { name: "Pregador Pneumático", formula: "1d4", critRange: 20, critMult: 4, type: "Perfuração" },
+    { name: "Arco", formula: "1d6", critRange: 20, critMult: 3, type: "Perfuração" },
+    { name: "Besta", formula: "1d8", critRange: 19, critMult: 2, type: "Perfuração" },
+    { name: "Estilingue", formula: "1d4", critRange: 20, critMult: 2, type: "Impacto" },
+    { name: "Pistola", formula: "1d12", critRange: 18, critMult: 2, type: "Balístico" },
+    { name: "Revólver", formula: "2d6", critRange: 19, critMult: 3, type: "Balístico" },
+    { name: "Revólver Compacto", formula: "2d4", critRange: 19, critMult: 3, type: "Balístico" },
+    { name: "Fuzil de Caça", formula: "2d8", critRange: 19, critMult: 3, type: "Balístico" },
+    { name: "Machadinha", formula: "1d6", critRange: 20, critMult: 3, type: "Corte" },
+    { name: "Nunchaku", formula: "1d8", critRange: 20, critMult: 2, type: "Impacto" },
+    { name: "Baioneta", formula: "1d4", critRange: 19, critMult: 2, type: "Perfuração" },
+    { name: "Faca Tática", formula: "1d6", critRange: 19, critMult: 2, type: "Corte" },
+    { name: "Gancho de Carne", formula: "1d4", critRange: 20, critMult: 4, type: "Perfuração" },
+    { name: "Corrente", formula: "1d8", critRange: 20, critMult: 2, type: "Impacto" },
+    { name: "Espada", formula: "1d8", critRange: 19, critMult: 2, type: "Corte" },
+    { name: "Florete", formula: "1d6", critRange: 18, critMult: 2, type: "Perfuração" },
+    { name: "Machado", formula: "1d8", critRange: 20, critMult: 3, type: "Corte" },
+    { name: "Bastão Policial", formula: "1d6", critRange: 20, critMult: 2, type: "Impacto" },
+    { name: "Picareta", formula: "1d6", critRange: 20, critMult: 4, type: "Perfuração" },
+    { name: "Maça", formula: "2d4", critRange: 20, critMult: 2, type: "Impacto" },
+    { name: "Acha", formula: "1d12", critRange: 20, critMult: 3, type: "Corte" },
+    { name: "Gadanho", formula: "2d4", critRange: 20, critMult: 4, type: "Corte" },
+    { name: "Katana", formula: "1d10", critRange: 19, critMult: 2, type: "Corte" },
+    { name: "Marreta", formula: "3d4", critRange: 20, critMult: 2, type: "Impacto" },
+    { name: "Montante", formula: "2d6", critRange: 19, critMult: 2, type: "Corte" },
+    { name: "Motoserra", formula: "3d6", critRange: 20, critMult: 2, type: "Corte" },
+    { name: "Shuriken", formula: "1d4", critRange: 20, critMult: 2, type: "Perfuração" },
+    { name: "Arco Composto", formula: "1d10", critRange: 20, critMult: 3, type: "Perfuração" },
+    { name: "Balestra", formula: "1d12", critRange: 19, critMult: 2, type: "Perfuração" },
+    { name: "Submetralhadora", formula: "2d6", critRange: 19, critMult: 3, type: "Balístico" },
+    { name: "Pistola Pesada", formula: "2d8", critRange: 18, critMult: 2, type: "Balístico" },
+    { name: "Espingarda", formula: "4d6", critRange: 20, critMult: 3, type: "Balístico" },
+    { name: "Fuzil de Assalto", formula: "2d10", critRange: 19, critMult: 3, type: "Balístico" },
+    { name: "Espingarda de Cano Duplo", formula: "4d6", critRange: 20, critMult: 3, type: "Balístico" },
+    { name: "Fuzil de Precisão", formula: "2d10", critRange: 19, critMult: 3, type: "Balístico" },
+    { name: "Bazuca", formula: "10d8", critRange: 20, critMult: 2, type: "Impacto" },
+    { name: "Lança-Chamas", formula: "6d6", critRange: 20, critMult: 2, type: "Fogo" },
+    { name: "Metralhadora", formula: "2d12", critRange: 19, critMult: 3, type: "Balístico" }
+  ];
+
   let db = null;
   let gateMode = "enter";
   let roomId = null;
-  let userRole = null; // "gm" | "player"
+  let userRole = null;
   let agents = [];
   let activeId = localStorage.getItem("ordem_active_agent") || null;
   let combatants = [];
@@ -1236,9 +1299,7 @@
     console.error(e);
   }
 
-  function isGM() {
-    return userRole === "gm";
-  }
+  function isGM() { return userRole === "gm"; }
 
   function setStatus(state, label) {
     const dot = document.getElementById("statusDot");
@@ -1300,7 +1361,7 @@
       peTurn: 1, pvCur: 20, pvMax: 20, peCur: 2, peMax: 2, sanCur: 12, sanMax: 12,
       def: 11, block: 0, dodge: 11, move: "9m",
       skills,
-      damages: [{ name: "Ataque Principal", formula: "1d8+2", type: "Balístico/Corte" }],
+      damages: [{ name: "Faca", formula: "1d4", critRange: 19, critMult: 2, type: "Corte" }],
       rituals: [],
       powers: [],
       inventory: [],
@@ -1384,6 +1445,7 @@
   }
 
   function openWorkspace() {
+    initWeaponCatalogSelect();
     applyRolePermissions();
     document.getElementById("activeRoomLabel").textContent = roomId;
     document.getElementById("workspace").classList.add("active");
@@ -1505,7 +1567,6 @@
 
       snap.forEach(d => {
         const r = d.data();
-        // Jogador vê apenas as próprias rolagens; Mestre vê todas
         if (!gm) {
           const isMine = r.role === "player" && (r.agentId === myAgentId || (!r.agentId && activeAgent() && r.author === activeAgent().name));
           if (!isMine) return;
@@ -1526,412 +1587,93 @@
     unsubs.push(unsubAgents, unsubRolls);
   }
 
-  window.createAgent = async () => {
-    if (!isGM()) return alert("Apenas o Mestre pode criar novas fichas na mesa.");
-    const ag = defaultAgent("Agente " + (agents.length + 1));
-    agents.push(ag);
-    activeId = ag.id;
-    localStorage.setItem("ordem_active_agent", activeId);
+  function initWeaponCatalogSelect() {
+    const sel = document.getElementById("weaponCatalogSelect");
+    if (!sel) return;
+    sel.innerHTML = WEAPON_CATALOG.map((w, i) =>
+      `<option value="${i}">${w.name} (${w.formula} • ${w.critRange}/x${w.critMult})</option>`
+    ).join("");
+    syncWeaponPreview();
+  }
+
+  window.syncWeaponPreview = () => {
+    const idx = Number(document.getElementById("weaponCatalogSelect").value || 0);
+    const w = WEAPON_CATALOG[idx] || WEAPON_CATALOG[0];
+    document.getElementById("weaponCatalogInfo").textContent = `${w.formula} • Margem ${w.critRange} • x${w.critMult}`;
+  };
+
+  window.addWeaponFromCatalog = async () => {
+    const ag = activeAgent();
+    if (!ag) return;
+    const idx = Number(document.getElementById("weaponCatalogSelect").value || 0);
+    const w = WEAPON_CATALOG[idx];
+    if (!w) return;
+    ag.damages = ag.damages || [];
+    ag.damages.push({
+      name: w.name,
+      formula: w.formula,
+      critRange: w.critRange,
+      critMult: w.critMult,
+      type: w.type
+    });
     renderAll();
     await saveAgentToCloud(ag);
   };
 
-  window.deleteAgent = async (id, e) => {
-    e.stopPropagation();
-    if (!isGM()) return alert("Apenas o Mestre pode excluir fichas.");
-    if (agents.length <= 1) return alert("Mantenha pelo menos uma ficha na mesa.");
-    if (!confirm("Remover esta ficha?")) return;
-    if (db && roomId) await deleteDoc(doc(db, "mesas", roomId, "agentes", id));
-  };
-
-  window.selectAgent = (id) => {
-    activeId = id;
-    localStorage.setItem("ordem_active_agent", id);
-    renderAll();
-    if (!isGM()) {
-      // Atualiza lista de rolagens exibida para o agente escolhido
-      startListeners();
-    }
-  };
-
-  window.updateField = async (key, val) => { const ag = activeAgent(); if (!ag) return; ag[key] = val; renderAll(); await saveAgentToCloud(ag); };
-  window.updateAttr = async (attr, val) => { const ag = activeAgent(); if (!ag) return; ag.attrs[attr] = Math.max(0, Number(val) || 0); renderAll(); await saveAgentToCloud(ag); };
-  window.updateVital = async (key, val) => { const ag = activeAgent(); if (!ag) return; ag[key] = Number(val) || 0; renderAll(); await saveAgentToCloud(ag); };
-  window.modVital = async (type, delta) => { const ag = activeAgent(); if (!ag) return; ag[type + "Cur"] = Math.max(0, (Number(ag[type + "Cur"]) || 0) + delta); renderAll(); await saveAgentToCloud(ag); };
-  window.updateSkill = async (name, field, val) => { const ag = activeAgent(); if (!ag) return; ag.skills[name][field] = val; renderAll(); await saveAgentToCloud(ag); };
-  window.editList = async (listName, idx, field, val) => { const ag = activeAgent(); if (!ag) return; ag[listName][idx][field] = val; renderAll(); await saveAgentToCloud(ag); };
-  window.removeList = async (listName, idx) => { const ag = activeAgent(); if (!ag) return; ag[listName].splice(idx, 1); renderAll(); await saveAgentToCloud(ag); };
-
-  window.addDamageEntry = async () => {
-    const ag = activeAgent(); if (!ag) return;
-    ag.damages = ag.damages || [];
-    ag.damages.push({ name: "Novo Dano", formula: "1d8+2", type: "Impacto" });
-    renderAll(); await saveAgentToCloud(ag);
-  };
-
-  window.addRitual = async () => {
-    const ag = activeAgent(); if (!ag) return;
-    ag.rituals.push({ name: "Novo Ritual", element: "Sangue", circle: "1º", cost: "1 PE", exec: "Padrão", range: "Curto", damage: "2d6", desc: "" });
-    renderAll(); await saveAgentToCloud(ag);
-  };
-
-  window.addPower = async () => { const ag = activeAgent(); if (!ag) return; ag.powers.push({ name: "Nova Habilidade", source: "Classe", desc: "" }); renderAll(); await saveAgentToCloud(ag); };
-  window.addItem = async () => { const ag = activeAgent(); if (!ag) return; ag.inventory.push({ name: "Novo Item", cat: "I", spaces: 1, desc: "" }); renderAll(); await saveAgentToCloud(ag); };
-
-  window.addCombatant = async () => { if (!isGM()) return; combatants.push({ name: "Ameaça", init: 10, pvCur: 40, pvMax: 40, def: 15, notes: "" }); renderGM(); await saveCombatantsToCloud(); };
-  window.editCombatant = async (idx, field, val) => { if (!isGM()) return; combatants[idx][field] = val; await saveCombatantsToCloud(); };
-  window.removeCombatant = async (idx) => { if (!isGM()) return; combatants.splice(idx, 1); renderGM(); await saveCombatantsToCloud(); };
-  window.sortInitiative = async () => { if (!isGM()) return; combatants.sort((a, b) => (Number(b.init) || 0) - (Number(a.init) || 0)); renderGM(); await saveCombatantsToCloud(); };
-
-  async function publishRoll(label, total, detail, crit = false, fumble = false) {
-    const ag = activeAgent();
-    const entry = {
-      author: isGM() ? `Mestre (${ag ? ag.name : "Mesa"})` : (ag ? ag.name : "Jogador"),
-      agentId: ag ? ag.id : null,
-      role: userRole || "player",
-      label, total, detail, crit, fumble,
-      time: new Date().toTimeString().slice(0, 5),
-      ts: Date.now()
-    };
-    if (db && roomId) {
-      try {
-        await addDoc(collection(db, "mesas", roomId, "rolagens"), entry);
-        setStatus("online", "Sincronizado");
-      } catch (e) {
-        setStatus("error", "Erro na rolagem");
-      }
-    }
-  }
-
-  window.rollAttribute = async (attr) => {
-    const ag = activeAgent() || { attrs: { AGI: 1, FOR: 1, INT: 1, PRE: 1, VIG: 1 }, name: "Agente" };
-    const count = Number(ag.attrs[attr]) || 0;
-    const diceCount = count === 0 ? 2 : count;
-    const rolls = Array.from({ length: diceCount }, () => Math.floor(Math.random() * 20) + 1);
-    const chosen = count === 0 ? Math.min(...rolls) : Math.max(...rolls);
-    await publishRoll(`Atributo ${attr}`, chosen, `[${rolls.join(", ")}]`, chosen === 20, chosen === 1);
-  };
-
-  window.rollSkill = async (skillName, extraBonus = 0, customLabel = null) => {
-    const ag = activeAgent() || { attrs: { AGI: 1, FOR: 1, INT: 1, PRE: 1, VIG: 1 }, skills: {}, name: "Agente" };
-    const sk = ag.skills[skillName] || { attr: "AGI", train: 0, bonus: 0 };
-    const count = Number(ag.attrs[sk.attr]) || 0;
-    const diceCount = count === 0 ? 2 : count;
-    const rolls = Array.from({ length: diceCount }, () => Math.floor(Math.random() * 20) + 1);
-    const chosen = count === 0 ? Math.min(...rolls) : Math.max(...rolls);
-    const mod = (Number(sk.train) || 0) + (Number(sk.bonus) || 0) + (Number(extraBonus) || 0);
-    await publishRoll(customLabel || `${skillName} (${sk.attr})`, chosen + mod, `[${rolls.join(", ")}] → ${chosen} + ${mod}`, chosen === 20, chosen === 1);
-  };
-
-  window.rollSelectedSkill = async () => {
-    const skillName = document.getElementById("selectedSkillRoll").value;
-    const extra = Number(document.getElementById("extraSkillBonus").value) || 0;
-    if (!skillName) return;
-    await rollSkill(skillName, extra, extra ? `${skillName} (${extra >= 0 ? "+" + extra : extra})` : null);
-  };
-
-  window.rollDamage = async (formula, label) => {
-    const m = (formula || "").replace(/\s+/g, "").match(/^(\d+)d(\d+)([+-]\d+)?$/i);
-    if (!m) return alert("Use formato como 2d6+3 ou 1d8");
-    const qtd = Number(m[1]), faces = Number(m[2]), mod = Number(m[3] || 0);
-    const rolls = Array.from({ length: qtd }, () => Math.floor(Math.random() * faces) + 1);
-    const sum = rolls.reduce((a, b) => a + b, 0) + mod;
-    await publishRoll(label, sum, `${formula} → [${rolls.join(", ")}] ${mod >= 0 ? "+" + mod : mod}`);
-  };
-
-  window.rollSelectedDamage = async () => {
-    const ag = activeAgent();
-    const custom = document.getElementById("customDamageFormula").value.trim();
-    if (custom) return rollDamage(custom, `Dano (${custom})`);
-    const idx = Number(document.getElementById("selectedDamageRoll").value);
-    const item = ag && ag.damages && ag.damages[idx];
-    if (!item) return alert("Cadastre ou digite uma fórmula de dano.");
-    await rollDamage(item.formula, `Dano: ${item.name}`);
-  };
-
-  window.rollSelectedRitualSkill = async () => {
-    const ag = activeAgent();
-    const idx = Number(document.getElementById("selectedRitualRoll").value);
-    const rit = ag && ag.rituals && ag.rituals[idx];
-    await rollSkill("Ocultismo", 0, rit ? `Ocultismo — ${rit.name}` : "Ocultismo");
-  };
-
-  window.rollSelectedRitualDamage = async () => {
-    const ag = activeAgent();
-    const idx = Number(document.getElementById("selectedRitualRoll").value);
-    const rit = ag && ag.rituals && ag.rituals[idx];
-    const formula = document.getElementById("ritualDamageFormula").value.trim() || (rit && rit.damage) || "";
-    if (!formula) return alert("Informe uma fórmula de dano (ex: 3d6).");
-    await rollDamage(formula, rit ? `Ritual: ${rit.name}` : `Dano Ritual (${formula})`);
-  };
-
-  window.rollCustom = async (qtd, faces) => {
-    const rolls = Array.from({ length: qtd }, () => Math.floor(Math.random() * faces) + 1);
-    const sum = rolls.reduce((a, b) => a + b, 0);
-    await publishRoll(`${qtd}d${faces}`, sum, `[${rolls.join(", ")}]`, faces === 20 && sum === 20, faces === 20 && sum === 1);
-  };
-
-  window.promptFormula = () => { const f = prompt("Fórmula (ex: 3d6+4):", "2d6+2"); if (f) rollDamage(f, `Fórmula (${f})`); };
-  window.clearLog = async () => { if (!isGM()) return; if (!confirm("Limpar rolagens da mesa?")) return; if (!db || !roomId) return; const snap = await getDocs(collection(db, "mesas", roomId, "rolagens")); snap.forEach(d => deleteDoc(d.ref)); };
-
-  function syncSelectors(ag) {
-    const skillSel = document.getElementById("selectedSkillRoll");
-    const prevSkill = skillSel.value;
-    skillSel.innerHTML = SKILL_DEFS.map(s => `<option value="${s.name}">${s.name} (${s.attr})</option>`).join("");
-    if (prevSkill && SKILL_DEFS.some(s => s.name === prevSkill)) skillSel.value = prevSkill;
-
-    const dmgSel = document.getElementById("selectedDamageRoll");
-    const prevDmg = dmgSel.value;
-    const damages = (ag && ag.damages) || [];
-    dmgSel.innerHTML = damages.length
-      ? damages.map((d, i) => `<option value="${i}">${d.name} (${d.formula})</option>`).join("")
-      : `<option value="">Sem dano cadastrado</option>`;
-    if (prevDmg !== "" && damages[Number(prevDmg)]) dmgSel.value = prevDmg;
-
-    const ritSel = document.getElementById("selectedRitualRoll");
-    const prevRit = ritSel.value;
-    const rituals = (ag && ag.rituals) || [];
-    ritSel.innerHTML = rituals.length
-      ? rituals.map((r, i) => `<option value="${i}">${r.name} (${r.element})</option>`).join("")
-      : `<option value="">Sem ritual cadastrado</option>`;
-    if (prevRit !== "" && rituals[Number(prevRit)]) ritSel.value = prevRit;
-  }
-
-  function renderAll() {
+  window.addAllWeaponsToAgent = async () => {
     const ag = activeAgent();
     if (!ag) return;
-    const gm = isGM();
-
-    const list = document.getElementById("agentList");
-    list.innerHTML = "";
-    agents.forEach(a => {
-      const div = document.createElement("div");
-      div.className = "agent-card" + (a.id === ag.id ? " active" : "");
-      div.onclick = () => selectAgent(a.id);
-      const delBtn = gm
-        ? `<button type="button" class="btn-ghost-danger mono" onclick="deleteAgent('${a.id}', event)">✕</button>`
-        : "";
-      div.innerHTML = `
-        <div>
-          <strong>${a.name || "Sem Nome"}</strong>
-          <small>${a.class} • NEX ${a.nex}%</small>
-        </div>
-        ${delBtn}
-      `;
-      list.appendChild(div);
-    });
-
-    ["name", "player", "origin", "class", "trail", "nex", "rank", "peTurn", "def", "block", "dodge", "move", "notes"].forEach(k => {
-      const el = document.getElementById("f_" + k);
-      if (el && document.activeElement !== el) el.value = ag[k] ?? "";
-    });
-
-    ["AGI", "FOR", "INT", "PRE", "VIG"].forEach(a => {
-      const el = document.getElementById("attr_" + a);
-      if (el && document.activeElement !== el) el.value = ag.attrs[a] ?? 1;
-    });
-
-    ["pv", "pe", "san"].forEach(t => {
-      const cur = ag[t + "Cur"] ?? 0;
-      const max = Math.max(1, ag[t + "Max"] ?? 1);
-      const elCur = document.getElementById("v_" + t + "Cur");
-      const elMax = document.getElementById("v_" + t + "Max");
-      if (document.activeElement !== elCur) elCur.value = cur;
-      if (document.activeElement !== elMax) elMax.value = ag[t + "Max"] ?? 1;
-      document.getElementById("bar_" + t).style.width = Math.min(100, Math.max(0, (cur / max) * 100)) + "%";
-      document.getElementById("badge_" + t).style.display = cur <= Math.floor(max / 2) ? "inline-block" : "none";
-    });
-
-    const sc = document.getElementById("skillsContainer");
-    sc.innerHTML = "";
-    SKILL_DEFS.forEach(def => {
-      const sk = (ag.skills && ag.skills[def.name]) || { attr: def.attr, train: 0, bonus: 0 };
-      const total = Number(sk.train) + Number(sk.bonus);
-      const row = document.createElement("div");
-      row.className = "skill-item";
-      row.innerHTML = `
-        <span class="skill-trigger" onclick="rollSkill('${def.name}')">${def.name}</span>
-        <select onchange="updateSkill('${def.name}', 'attr', this.value)">${["AGI","FOR","INT","PRE","VIG"].map(a => `<option value="${a}" ${sk.attr===a?"selected":""}>${a}</option>`).join("")}</select>
-        <select onchange="updateSkill('${def.name}', 'train', Number(this.value))">
-          <option value="0" ${sk.train===0?"selected":""}>Destreinado</option>
-          <option value="5" ${sk.train===5?"selected":""}>Treinado +5</option>
-          <option value="10" ${sk.train===10?"selected":""}>Veterano +10</option>
-          <option value="15" ${sk.train===15?"selected":""}>Expert +15</option>
-        </select>
-        <input type="number" class="mono" value="${sk.bonus}" onchange="updateSkill('${def.name}', 'bonus', Number(this.value))">
-        <span class="skill-mod mono">${total >= 0 ? "+" + total : total}</span>
-      `;
-      sc.appendChild(row);
-    });
-
-    const dc = document.getElementById("damageContainer");
-    dc.innerHTML = "";
-    (ag.damages || []).forEach((d, i) => {
-      const card = document.createElement("div");
-      card.className = "entry-card";
-      card.innerHTML = `
-        <div class="entry-row">
-          <input style="flex:2; font-weight:600;" value="${d.name}" placeholder="Nome" onchange="editList('damages',${i},'name',this.value)">
-          <input class="mono" style="width:110px;" value="${d.formula}" placeholder="2d8+2" onchange="editList('damages',${i},'formula',this.value)">
-          <input style="flex:1;" value="${d.type || ""}" placeholder="Tipo" onchange="editList('damages',${i},'type',this.value)">
-          <button type="button" class="btn btn-sm btn-crimson" onclick="rollDamage('${d.formula}', 'Dano: ${d.name}')">Rolar</button>
-          <button type="button" class="btn-ghost-danger mono" onclick="removeList('damages',${i})">✕</button>
-        </div>
-      `;
-      dc.appendChild(card);
-    });
-
-    const rc = document.getElementById("ritualsContainer");
-    rc.innerHTML = "";
-    const colors = { Sangue: "var(--sangue)", Morte: "var(--morte)", Energia: "var(--energia)", Conhecimento: "var(--conhecimento)", Medo: "var(--medo)" };
-    (ag.rituals || []).forEach((r, i) => {
-      const card = document.createElement("div");
-      card.className = "entry-card";
-      card.style.borderLeft = "3px solid " + (colors[r.element] || "var(--line)");
-      card.innerHTML = `
-        <div class="entry-row">
-          <input style="flex:2; font-weight:600;" value="${r.name}" onchange="editList('rituals',${i},'name',this.value)">
-          <select onchange="editList('rituals',${i},'element',this.value)">${["Sangue","Morte","Energia","Conhecimento","Medo"].map(el => `<option value="${el}" ${r.element===el?'selected':''}>${el}</option>`).join("")}</select>
-          <input class="mono" style="width:56px;" value="${r.circle}" onchange="editList('rituals',${i},'circle',this.value)">
-          <input class="mono" style="width:70px;" value="${r.cost}" onchange="editList('rituals',${i},'cost',this.value)">
-          <input class="mono" style="width:85px;" value="${r.damage || ""}" placeholder="3d6" onchange="editList('rituals',${i},'damage',this.value)">
-          <button type="button" class="btn btn-sm" onclick="rollSkill('Ocultismo', 0, 'Ocultismo — ${r.name}')">Teste</button>
-          <button type="button" class="btn-ghost-danger mono" onclick="removeList('rituals',${i})">✕</button>
-        </div>
-        <textarea rows="2" onchange="editList('rituals',${i},'desc',this.value)">${r.desc || ""}</textarea>
-      `;
-      rc.appendChild(card);
-    });
-
-    const pc = document.getElementById("powersContainer");
-    pc.innerHTML = "";
-    (ag.powers || []).forEach((p, i) => {
-      const card = document.createElement("div");
-      card.className = "entry-card";
-      card.innerHTML = `
-        <div class="entry-row">
-          <input style="flex:2; font-weight:600;" value="${p.name}" onchange="editList('powers',${i},'name',this.value)">
-          <input style="flex:1;" value="${p.source}" onchange="editList('powers',${i},'source',this.value)">
-          <button type="button" class="btn-ghost-danger mono" onclick="removeList('powers',${i})">✕</button>
-        </div>
-        <textarea rows="2" onchange="editList('powers',${i},'desc',this.value)">${p.desc || ""}</textarea>
-      `;
-      pc.appendChild(card);
-    });
-
-    const ic = document.getElementById("inventoryContainer");
-    ic.innerHTML = "";
-    let usedSpaces = 0;
-    (ag.inventory || []).forEach((it, i) => {
-      usedSpaces += Number(it.spaces) || 0;
-      const card = document.createElement("div");
-      card.className = "entry-card";
-      card.innerHTML = `
-        <div class="entry-row">
-          <input style="flex:2; font-weight:600;" value="${it.name}" onchange="editList('inventory',${i},'name',this.value)">
-          <input class="mono" style="width:65px;" value="${it.cat}" onchange="editList('inventory',${i},'cat',this.value)">
-          <input type="number" class="mono" style="width:72px;" step="0.5" value="${it.spaces}" onchange="editList('inventory',${i},'spaces',Number(this.value))">
-          <input style="flex:2;" value="${it.desc || ""}" placeholder="Detalhes" onchange="editList('inventory',${i},'desc',this.value)">
-          <button type="button" class="btn-ghost-danger mono" onclick="removeList('inventory',${i})">✕</button>
-        </div>
-      `;
-      ic.appendChild(card);
-    });
-
-    document.getElementById("loadSummary").textContent = `${usedSpaces} / ${Math.max(2, (Number(ag.attrs.FOR) || 0) * 5)}`;
-    syncSelectors(ag);
-  }
-
-  function renderGM() {
-    if (!isGM()) return;
-    const gc = document.getElementById("gmContainer");
-    gc.innerHTML = "";
-    combatants.forEach((c, i) => {
-      const card = document.createElement("div");
-      card.className = "entry-card";
-      card.innerHTML = `
-        <div class="entry-row">
-          <input type="number" class="mono" style="width:64px; text-align:center; font-weight:700;" value="${c.init}" onchange="editCombatant(${i},'init',Number(this.value))">
-          <input style="flex:2; font-weight:600;" value="${c.name}" onchange="editCombatant(${i},'name',this.value)">
-          <span class="panel-hint mono">PV</span>
-          <input type="number" class="mono" style="width:66px;" value="${c.pvCur}" onchange="editCombatant(${i},'pvCur',Number(this.value))">
-          <span class="panel-hint mono">/</span>
-          <input type="number" class="mono" style="width:66px;" value="${c.pvMax}" onchange="editCombatant(${i},'pvMax',Number(this.value))">
-          <span class="panel-hint mono">DEF</span>
-          <input type="number" class="mono" style="width:58px;" value="${c.def}" onchange="editCombatant(${i},'def',Number(this.value))">
-          <input style="flex:2;" value="${c.notes || ""}" placeholder="Observações" onchange="editCombatant(${i},'notes',this.value)">
-          <button type="button" class="btn-ghost-danger mono" onclick="removeCombatant(${i})">✕</button>
-        </div>
-      `;
-      gc.appendChild(card);
-    });
-  }
-
-  window.switchTab = (tabId, btn) => {
-    if (tabId === "gm" && !isGM()) return;
-    document.querySelectorAll(".tab-trigger").forEach(b => b.classList.remove("active"));
-    document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
-    if (btn) btn.classList.add("active");
-    document.getElementById("tab_" + tabId).classList.add("active");
+    ag.damages = WEAPON_CATALOG.map(w => ({
+      name: w.name,
+      formula: w.formula,
+      critRange: w.critRange,
+      critMult: w.critMult,
+      type: w.type
+    }));
+    renderAll();
+    await saveAgentToCloud(ag);
   };
 
-  window.exportBackup = () => {
-    if (!isGM()) return;
-    const blob = new Blob([JSON.stringify({ roomId, agents, combatants }, null, 2)], { type: "application/json" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = `ordem_mesa_${roomId}_v0.5_backup.json`;
-    a.click();
+  window.onSelectDamageChange = () => {
+    const ag = activeAgent();
+    const idx = Number(document.getElementById("selectedDamageRoll").value);
+    const item = ag && ag.damages && ag.damages[idx];
+    if (!item) return;
+    document.getElementById("customDamageFormula").value = item.formula || "";
+    document.getElementById("damageMultInput").value = String(item.critMult || 2);
   };
 
-  window.importBackup = (ev) => {
-    if (!isGM()) return;
-    const file = ev.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = async (e) => {
-      try {
-        const data = JSON.parse(e.target.result);
-        if (Array.isArray(data.agents)) {
-          for (const ag of data.agents) await saveAgentToCloud(ag);
-        }
-        if (Array.isArray(data.combatants)) {
-          combatants = data.combatants;
-          await saveCombatantsToCloud();
-        }
-        alert("Backup restaurado com sucesso.");
-      } catch (_) {
-        alert("Arquivo de backup inválido.");
-      }
+  function effectiveCritThreshold(baseRange, threatBonus) {
+    const raw = (Number(baseRange) || 20) + (Number(threatBonus) || 0);
+    return Math.max(1, Math.min(20, raw));
+  }
+
+  function parseDiceFormula(formula) {
+    const m = (formula || "").replace(/\s+/g, "").match(/^(\d+)d(\d+)([+-]\d+)?$/i);
+    if (!m) return null;
+    return {
+      qtd: Math.max(1, Number(m[1])),
+      faces: Math.max(2, Number(m[2])),
+      mod: Number(m[3] || 0)
     };
-    reader.readAsText(file);
-  };
-
-  async function autoResume() {
-    const savedId = localStorage.getItem("ordem_room_id");
-    const savedHash = localStorage.getItem("ordem_room_pass_hash");
-    const savedRole = localStorage.getItem("ordem_user_role");
-    if (!savedId || !savedHash || !db) return;
-
-    try {
-      const metaSnap = await getDoc(doc(db, "mesas", savedId, "meta", "acesso"));
-      if (metaSnap.exists() && metaSnap.data().passHash === savedHash) {
-        roomId = savedId;
-        if (savedRole === "gm" || savedRole === "player") {
-          userRole = savedRole;
-          openWorkspace();
-        } else {
-          showRoleScreen(savedId, savedHash);
-        }
-      } else {
-        localStorage.removeItem("ordem_room_id");
-        localStorage.removeItem("ordem_room_pass_hash");
-        localStorage.removeItem("ordem_user_role");
-      }
-    } catch (_) {}
   }
 
-  autoResume();
-</script>
-</body>
-</html>
+  window.rollDamage = async (formula, label, opts = {}) => {
+    const parsed = parseDiceFormula(formula);
+    if (!parsed) return alert("Use formato como 2d6+3 ou 1d8");
+
+    const mult = opts.isCrit ? Math.max(1, Number(opts.critMult) || 2) : 1;
+    const totalDice = parsed.qtd * mult;
+    const rolls = Array.from({ length: totalDice }, () => Math.floor(Math.random() * parsed.faces) + 1);
+    const sum = rolls.reduce((a, b) => a + b, 0) + parsed.mod;
+    const modStr = parsed.mod >= 0 ? `+${parsed.mod}` : `${parsed.mod}`;
+    const effectiveFormula = `${totalDice}d${parsed.faces}${parsed.mod !== 0 ? modStr : ""}`;
+    const critTag = opts.isCrit ? ` [CRÍTICO x${mult}]` : "";
+    const thresholdText = opts.critRange
+      ? ` • Margem: ${effectiveCritThreshold(opts.critRange, opts.threatBonus)}`
+      : "";
+
+    await publishRoll(
+      `${label}${critTag}`,
+      sum,
+      `${effectiveFormula} → [${rolls.join(", ")}]${parsed.mod !== 0 ? ` ${parsed.mod >= 0 ? "+"
