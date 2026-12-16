@@ -18,6 +18,28 @@
   ::-webkit-scrollbar { width: 6px; height: 6px; }
   ::-webkit-scrollbar-track { background: var(--bg-dark); }
   ::-webkit-scrollbar-thumb { background: #333340; border-radius: 3px; }
+
+  /* Tela de Login da Mesa */
+  .login-overlay {
+    position: fixed; inset: 0; z-index: 999;
+    background: radial-gradient(circle at top, #1d1114 0%, #09090b 65%);
+    display: flex; align-items: center; justify-content: center; padding: 20px;
+  }
+  .login-box {
+    width: 100%; max-width: 400px; background: var(--bg-panel);
+    border: 1px solid var(--border); border-radius: 10px; padding: 24px;
+    display: flex; flex-direction: column; gap: 14px; box-shadow: 0 20px 50px rgba(0,0,0,0.65);
+  }
+  .login-title { font-size: 1.25rem; font-weight: 800; letter-spacing: 2px; color: var(--accent); text-align: center; }
+  .login-sub { font-size: 0.8rem; color: var(--text-muted); text-align: center; line-height: 1.4; }
+  .login-error {
+    background: #3b0d11; border: 1px solid #991b1b; color: #fca5a5;
+    padding: 8px 10px; border-radius: 5px; font-size: 0.78rem; display: none;
+  }
+
+  .app-shell { display: none; width: 100%; height: 100vh; overflow: hidden; }
+  .app-shell.unlocked { display: flex; }
+
   .sidebar { width: 250px; background: var(--bg-panel); border-right: 1px solid var(--border); display: flex; flex-direction: column; padding: 14px; gap: 12px; flex-shrink: 0; }
   .brand { font-size: 1.05rem; font-weight: 800; letter-spacing: 1.5px; color: var(--accent); border-bottom: 1px solid var(--border); padding-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
   .conn-dot { width: 10px; height: 10px; border-radius: 50%; background: #eab308; display: inline-block; }
@@ -46,7 +68,7 @@
   .top-section { display: grid; grid-template-columns: 320px 1fr; gap: 16px; }
   @media (max-width: 1100px) { .top-section { grid-template-columns: 1fr; } }
   .card { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 8px; padding: 16px; }
-  .card-title { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1.2px; color: var(--text-muted); margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+  .card-title { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1.2px; color: var(--text-muted); margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
   .attr-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
   .attr-box { background: var(--bg-card); border: 1px solid var(--border); border-radius: 6px; padding: 8px; text-align: center; transition: 0.15s; }
   .attr-box:hover { border-color: var(--accent); }
@@ -68,6 +90,16 @@
   .tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
   .tab-content { display: none; }
   .tab-content.active { display: block; }
+
+  .roll-bar {
+    display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+    background: var(--bg-card); border: 1px solid var(--border); padding: 10px; border-radius: 6px; margin-bottom: 12px;
+  }
+  .roll-bar select, .roll-bar input {
+    background: var(--bg-input); border: 1px solid var(--border); color: var(--text-main);
+    padding: 6px 8px; border-radius: 4px; font-size: 0.85rem;
+  }
+
   .skills-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 8px; }
   .skill-row { display: grid; grid-template-columns: 1fr 54px 92px 46px 42px; align-items: center; gap: 6px; background: var(--bg-card); padding: 6px 10px; border-radius: 5px; border: 1px solid var(--border); font-size: 0.85rem; }
   .skill-name { cursor: pointer; font-weight: 600; }
@@ -91,229 +123,284 @@
 </style>
 </head>
 <body>
-  <aside class="sidebar">
-    <div class="brand">
-      <span>O.R.D.E.M. // ONLINE</span>
-      <span class="conn-dot" id="connDot" title="Conectando ao servidor..."></span>
-    </div>
-    <div class="status-msg" id="statusMsg">Conectando ao Firebase Firestore...</div>
-    <div style="font-size:0.72rem; color:var(--text-muted); display:flex; justify-content:space-between; align-items:center;">
-      <span>Mesa: <strong id="roomLabel" style="color:#fff;">principal</strong></span>
-      <button class="btn btn-sm" onclick="changeRoom()">Trocar Mesa</button>
-    </div>
-    <button class="btn btn-primary" onclick="createAgent()">+ Novo Agente</button>
-    <div class="agent-list" id="agentList"></div>
-    <div style="display:flex; flex-direction:column; gap:6px; border-top:1px solid var(--border); padding-top:10px;">
-      <button class="btn btn-sm" onclick="exportAll()">💾 Baixar Backup (.JSON)</button>
-      <button class="btn btn-sm" onclick="document.getElementById('importFile').click()">📂 Restaurar Backup</button>
-      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importAll(event)">
-    </div>
-  </aside>
+  <!-- TELA DE LOGIN: ID + SENHA DA MESA -->
+  <div class="login-overlay" id="loginOverlay">
+    <form class="login-box" onsubmit="handleRoomLogin(event)">
+      <div class="login-title">O.R.D.E.M. // ACESSO À MESA</div>
+      <div class="login-sub">
+        Informe o <strong>ID da Mesa</strong> e a <strong>Senha</strong>. Se o ID ainda não existir, ele será criado com a senha informada.
+      </div>
+      <div class="field">
+        <label>ID da Mesa</label>
+        <input type="text" id="loginRoomId" placeholder="Ex: espiral-01" required autocomplete="off">
+      </div>
+      <div class="field">
+        <label>Senha da Mesa</label>
+        <input type="password" id="loginRoomPass" placeholder="Digite a senha" required>
+      </div>
+      <div class="login-error" id="loginError"></div>
+      <button type="submit" class="btn btn-primary" id="loginSubmitBtn">Entrar na Mesa</button>
+    </form>
+  </div>
 
-  <main class="main" id="mainSheet">
-    <div class="header-grid">
-      <div class="field" style="grid-column: span 2;">
-        <label>Nome do Personagem</label>
-        <input type="text" id="f_name" onchange="updateField('name', this.value)">
+  <!-- APLICAÇÃO PRINCIPAL -->
+  <div class="app-shell" id="appShell">
+    <aside class="sidebar">
+      <div class="brand">
+        <span>O.R.D.E.M. // ONLINE</span>
+        <span class="conn-dot" id="connDot" title="Conectando ao servidor..."></span>
       </div>
-      <div class="field">
-        <label>Jogador</label>
-        <input type="text" id="f_player" onchange="updateField('player', this.value)">
+      <div class="status-msg" id="statusMsg">Conectando ao Firebase Firestore...</div>
+      <div style="font-size:0.72rem; color:var(--text-muted); display:flex; justify-content:space-between; align-items:center; gap:6px;">
+        <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Mesa: <strong id="roomLabel" style="color:#fff;">-</strong></span>
+        <button class="btn btn-sm" onclick="lockRoom()">Sair / Trocar</button>
       </div>
-      <div class="field">
-        <label>Origem</label>
-        <input type="text" id="f_origin" onchange="updateField('origin', this.value)">
+      <button class="btn btn-primary" onclick="createAgent()">+ Novo Agente</button>
+      <div class="agent-list" id="agentList"></div>
+      <div style="display:flex; flex-direction:column; gap:6px; border-top:1px solid var(--border); padding-top:10px;">
+        <button class="btn btn-sm" onclick="exportAll()">💾 Baixar Backup (.JSON)</button>
+        <button class="btn btn-sm" onclick="document.getElementById('importFile').click()">📂 Restaurar Backup</button>
+        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importAll(event)">
       </div>
-      <div class="field">
-        <label>Classe</label>
-        <select id="f_class" onchange="updateField('class', this.value)">
-          <option value="Combatente">Combatente</option>
-          <option value="Especialista">Especialista</option>
-          <option value="Ocultista">Ocultista</option>
-          <option value="Mundano">Mundano</option>
-        </select>
-      </div>
-      <div class="field">
-        <label>Trilha</label>
-        <input type="text" id="f_trail" onchange="updateField('trail', this.value)">
-      </div>
-      <div class="field">
-        <label>NEX (%)</label>
-        <input type="number" id="f_nex" min="0" max="99" step="5" onchange="updateField('nex', Number(this.value))">
-      </div>
-      <div class="field">
-        <label>Patente</label>
-        <select id="f_rank" onchange="updateField('rank', this.value)">
-          <option value="Recruta">Recruta</option>
-          <option value="Operador">Operador</option>
-          <option value="Agente Especial">Agente Especial</option>
-          <option value="Oficial de Operações">Oficial de Operações</option>
-          <option value="Agente de Elite">Agente de Elite</option>
-        </select>
-      </div>
-    </div>
+    </aside>
 
-    <div class="top-section">
-      <div class="card">
-        <div class="card-title">Atributos <span>(Clique para rolar)</span></div>
-        <div class="attr-grid">
-          <div class="attr-box">
-            <span class="attr-name" onclick="rollAttribute('AGI')">AGILIDADE</span>
-            <input type="number" id="attr_AGI" min="0" max="10" onchange="updateAttr('AGI', this.value)">
-            <button class="attr-roll-btn" onclick="rollAttribute('AGI')">🎲 Rolar AGI</button>
-          </div>
-          <div class="attr-box">
-            <span class="attr-name" onclick="rollAttribute('FOR')">FORÇA</span>
-            <input type="number" id="attr_FOR" min="0" max="10" onchange="updateAttr('FOR', this.value)">
-            <button class="attr-roll-btn" onclick="rollAttribute('FOR')">🎲 Rolar FOR</button>
-          </div>
-          <div class="attr-box">
-            <span class="attr-name" onclick="rollAttribute('INT')">INTELECTO</span>
-            <input type="number" id="attr_INT" min="0" max="10" onchange="updateAttr('INT', this.value)">
-            <button class="attr-roll-btn" onclick="rollAttribute('INT')">🎲 Rolar INT</button>
-          </div>
-          <div class="attr-box">
-            <span class="attr-name" onclick="rollAttribute('PRE')">PRESENÇA</span>
-            <input type="number" id="attr_PRE" min="0" max="10" onchange="updateAttr('PRE', this.value)">
-            <button class="attr-roll-btn" onclick="rollAttribute('PRE')">🎲 Rolar PRE</button>
-          </div>
-          <div class="attr-box">
-            <span class="attr-name" onclick="rollAttribute('VIG')">VIGOR</span>
-            <input type="number" id="attr_VIG" min="0" max="10" onchange="updateAttr('VIG', this.value)">
-            <button class="attr-roll-btn" onclick="rollAttribute('VIG')">🎲 Rolar VIG</button>
-          </div>
-          <div class="attr-box" style="display:flex; flex-direction:column; justify-content:center; align-items:center;">
-            <span class="attr-name" style="cursor:default;">PE / TURNO</span>
-            <input type="number" id="f_peTurn" min="1" max="20" onchange="updateField('peTurn', Number(this.value))">
-            <span style="font-size:0.65rem; color:var(--text-muted);">Limite</span>
-          </div>
+    <main class="main" id="mainSheet">
+      <div class="header-grid">
+        <div class="field" style="grid-column: span 2;">
+          <label>Nome do Personagem</label>
+          <input type="text" id="f_name" onchange="updateField('name', this.value)">
+        </div>
+        <div class="field">
+          <label>Jogador</label>
+          <input type="text" id="f_player" onchange="updateField('player', this.value)">
+        </div>
+        <div class="field">
+          <label>Origem</label>
+          <input type="text" id="f_origin" onchange="updateField('origin', this.value)">
+        </div>
+        <div class="field">
+          <label>Classe</label>
+          <select id="f_class" onchange="updateField('class', this.value)">
+            <option value="Combatente">Combatente</option>
+            <option value="Especialista">Especialista</option>
+            <option value="Ocultista">Ocultista</option>
+            <option value="Mundano">Mundano</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Trilha</label>
+          <input type="text" id="f_trail" onchange="updateField('trail', this.value)">
+        </div>
+        <div class="field">
+          <label>NEX (%)</label>
+          <input type="number" id="f_nex" min="0" max="99" step="5" onchange="updateField('nex', Number(this.value))">
+        </div>
+        <div class="field">
+          <label>Patente</label>
+          <select id="f_rank" onchange="updateField('rank', this.value)">
+            <option value="Recruta">Recruta</option>
+            <option value="Operador">Operador</option>
+            <option value="Agente Especial">Agente Especial</option>
+            <option value="Oficial de Operações">Oficial de Operações</option>
+            <option value="Agente de Elite">Agente de Elite</option>
+          </select>
         </div>
       </div>
 
-      <div class="card">
-        <div class="card-title">Status Vitais & Combate</div>
-        <div class="vitals-grid">
-          <div class="vital-box">
-            <div class="vital-header">
-              <span style="color:var(--pv-color)">PONTOS DE VIDA</span>
-              <span class="status-badge" id="badge_pv">MACHUCADO</span>
+      <div class="top-section">
+        <div class="card">
+          <div class="card-title">Atributos <span>(Clique para rolar)</span></div>
+          <div class="attr-grid">
+            <div class="attr-box">
+              <span class="attr-name" onclick="rollAttribute('AGI')">AGILIDADE</span>
+              <input type="number" id="attr_AGI" min="0" max="10" onchange="updateAttr('AGI', this.value)">
+              <button class="attr-roll-btn" onclick="rollAttribute('AGI')">🎲 Rolar AGI</button>
             </div>
-            <div class="bar-bg"><div class="bar-fill" id="bar_pv" style="background:var(--pv-color); width:100%;"></div></div>
-            <div class="vital-controls">
-              <button class="btn btn-sm" onclick="modVital('pv', -1)">-1</button>
-              <div>
-                <input type="number" id="v_pvCur" onchange="updateVital('pvCur', this.value)"> /
-                <input type="number" id="v_pvMax" onchange="updateVital('pvMax', this.value)">
+            <div class="attr-box">
+              <span class="attr-name" onclick="rollAttribute('FOR')">FORÇA</span>
+              <input type="number" id="attr_FOR" min="0" max="10" onchange="updateAttr('FOR', this.value)">
+              <button class="attr-roll-btn" onclick="rollAttribute('FOR')">🎲 Rolar FOR</button>
+            </div>
+            <div class="attr-box">
+              <span class="attr-name" onclick="rollAttribute('INT')">INTELECTO</span>
+              <input type="number" id="attr_INT" min="0" max="10" onchange="updateAttr('INT', this.value)">
+              <button class="attr-roll-btn" onclick="rollAttribute('INT')">🎲 Rolar INT</button>
+            </div>
+            <div class="attr-box">
+              <span class="attr-name" onclick="rollAttribute('PRE')">PRESENÇA</span>
+              <input type="number" id="attr_PRE" min="0" max="10" onchange="updateAttr('PRE', this.value)">
+              <button class="attr-roll-btn" onclick="rollAttribute('PRE')">🎲 Rolar PRE</button>
+            </div>
+            <div class="attr-box">
+              <span class="attr-name" onclick="rollAttribute('VIG')">VIGOR</span>
+              <input type="number" id="attr_VIG" min="0" max="10" onchange="updateAttr('VIG', this.value)">
+              <button class="attr-roll-btn" onclick="rollAttribute('VIG')">🎲 Rolar VIG</button>
+            </div>
+            <div class="attr-box" style="display:flex; flex-direction:column; justify-content:center; align-items:center;">
+              <span class="attr-name" style="cursor:default;">PE / TURNO</span>
+              <input type="number" id="f_peTurn" min="1" max="20" onchange="updateField('peTurn', Number(this.value))">
+              <span style="font-size:0.65rem; color:var(--text-muted);">Limite</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Status Vitais & Combate</div>
+          <div class="vitals-grid">
+            <div class="vital-box">
+              <div class="vital-header">
+                <span style="color:var(--pv-color)">PONTOS DE VIDA</span>
+                <span class="status-badge" id="badge_pv">MACHUCADO</span>
               </div>
-              <button class="btn btn-sm" onclick="modVital('pv', 1)">+1</button>
-            </div>
-          </div>
-          <div class="vital-box">
-            <div class="vital-header">
-              <span style="color:var(--pe-color)">ESFORÇO (PE)</span>
-              <span class="status-badge" id="badge_pe" style="background:#422006; color:#fde047;">EXAUSTO</span>
-            </div>
-            <div class="bar-bg"><div class="bar-fill" id="bar_pe" style="background:var(--pe-color); width:100%;"></div></div>
-            <div class="vital-controls">
-              <button class="btn btn-sm" onclick="modVital('pe', -1)">-1</button>
-              <div>
-                <input type="number" id="v_peCur" onchange="updateVital('peCur', this.value)"> /
-                <input type="number" id="v_peMax" onchange="updateVital('peMax', this.value)">
+              <div class="bar-bg"><div class="bar-fill" id="bar_pv" style="background:var(--pv-color); width:100%;"></div></div>
+              <div class="vital-controls">
+                <button class="btn btn-sm" onclick="modVital('pv', -1)">-1</button>
+                <div>
+                  <input type="number" id="v_pvCur" onchange="updateVital('pvCur', this.value)"> /
+                  <input type="number" id="v_pvMax" onchange="updateVital('pvMax', this.value)">
+                </div>
+                <button class="btn btn-sm" onclick="modVital('pv', 1)">+1</button>
               </div>
-              <button class="btn btn-sm" onclick="modVital('pe', 1)">+1</button>
             </div>
-          </div>
-          <div class="vital-box">
-            <div class="vital-header">
-              <span style="color:var(--san-color)">SANIDADE</span>
-              <span class="status-badge" id="badge_san" style="background:#172554; color:#93c5fd;">PERTURBADO</span>
-            </div>
-            <div class="bar-bg"><div class="bar-fill" id="bar_san" style="background:var(--san-color); width:100%;"></div></div>
-            <div class="vital-controls">
-              <button class="btn btn-sm" onclick="modVital('san', -1)">-1</button>
-              <div>
-                <input type="number" id="v_sanCur" onchange="updateVital('sanCur', this.value)"> /
-                <input type="number" id="v_sanMax" onchange="updateVital('sanMax', this.value)">
+            <div class="vital-box">
+              <div class="vital-header">
+                <span style="color:var(--pe-color)">ESFORÇO (PE)</span>
+                <span class="status-badge" id="badge_pe" style="background:#422006; color:#fde047;">EXAUSTO</span>
               </div>
-              <button class="btn btn-sm" onclick="modVital('san', 1)">+1</button>
+              <div class="bar-bg"><div class="bar-fill" id="bar_pe" style="background:var(--pe-color); width:100%;"></div></div>
+              <div class="vital-controls">
+                <button class="btn btn-sm" onclick="modVital('pe', -1)">-1</button>
+                <div>
+                  <input type="number" id="v_peCur" onchange="updateVital('peCur', this.value)"> /
+                  <input type="number" id="v_peMax" onchange="updateVital('peMax', this.value)">
+                </div>
+                <button class="btn btn-sm" onclick="modVital('pe', 1)">+1</button>
+              </div>
+            </div>
+            <div class="vital-box">
+              <div class="vital-header">
+                <span style="color:var(--san-color)">SANIDADE</span>
+                <span class="status-badge" id="badge_san" style="background:#172554; color:#93c5fd;">PERTURBADO</span>
+              </div>
+              <div class="bar-bg"><div class="bar-fill" id="bar_san" style="background:var(--san-color); width:100%;"></div></div>
+              <div class="vital-controls">
+                <button class="btn btn-sm" onclick="modVital('san', -1)">-1</button>
+                <div>
+                  <input type="number" id="v_sanCur" onchange="updateVital('sanCur', this.value)"> /
+                  <input type="number" id="v_sanMax" onchange="updateVital('sanMax', this.value)">
+                </div>
+                <button class="btn btn-sm" onclick="modVital('san', 1)">+1</button>
+              </div>
             </div>
           </div>
-        </div>
 
-        <div class="substats-row">
-          <div class="field"><label>Defesa Total</label><input type="number" id="f_def" onchange="updateField('def', Number(this.value))"></div>
-          <div class="field"><label>Bloqueio (RD)</label><input type="number" id="f_block" onchange="updateField('block', Number(this.value))"></div>
-          <div class="field"><label>Esquiva</label><input type="number" id="f_dodge" onchange="updateField('dodge', Number(this.value))"></div>
-          <div class="field"><label>Deslocamento</label><input type="text" id="f_move" onchange="updateField('move', this.value)"></div>
+          <div class="substats-row">
+            <div class="field"><label>Defesa Total</label><input type="number" id="f_def" onchange="updateField('def', Number(this.value))"></div>
+            <div class="field"><label>Bloqueio (RD)</label><input type="number" id="f_block" onchange="updateField('block', Number(this.value))"></div>
+            <div class="field"><label>Esquiva</label><input type="number" id="f_dodge" onchange="updateField('dodge', Number(this.value))"></div>
+            <div class="field"><label>Deslocamento</label><input type="text" id="f_move" onchange="updateField('move', this.value)"></div>
+          </div>
         </div>
       </div>
-    </div>
 
-    <div class="tabs">
-      <button class="tab-btn active" onclick="switchTab('skills', this)">Perícias</button>
-      <button class="tab-btn" onclick="switchTab('combat', this)">Combate & Ataques</button>
-      <button class="tab-btn" onclick="switchTab('rituals', this)">Rituais</button>
-      <button class="tab-btn" onclick="switchTab('powers', this)">Habilidades & Poderes</button>
-      <button class="tab-btn" onclick="switchTab('inventory', this)">Inventário & Notas</button>
-      <button class="tab-btn" onclick="switchTab('gm', this)" style="margin-left:auto; border-color:#7f1d1d;">👁️ Escudo do Mestre (Iniciativa)</button>
-    </div>
-
-    <div class="tab-content active card" id="tab_skills">
-      <div class="card-title">Perícias do Agente <span>(Clique no nome para rolar o teste)</span></div>
-      <div class="skills-grid" id="skillsContainer"></div>
-    </div>
-
-    <div class="tab-content card" id="tab_combat">
-      <div class="card-title"><span>Armas & Ataques</span><button class="btn btn-sm btn-primary" onclick="addAttack()">+ Adicionar Ataque</button></div>
-      <div class="item-list" id="attacksContainer"></div>
-    </div>
-
-    <div class="tab-content card" id="tab_rituals">
-      <div class="card-title"><span>Grimório de Rituais</span><button class="btn btn-sm btn-primary" onclick="addRitual()">+ Adicionar Ritual</button></div>
-      <div class="item-list" id="ritualsContainer"></div>
-    </div>
-
-    <div class="tab-content card" id="tab_powers">
-      <div class="card-title"><span>Poderes de Classe, Origem & Paranormais</span><button class="btn btn-sm btn-primary" onclick="addPower()">+ Adicionar Habilidade</button></div>
-      <div class="item-list" id="powersContainer"></div>
-    </div>
-
-    <div class="tab-content card" id="tab_inventory">
-      <div class="card-title"><span>Equipamentos (<span id="loadSummary">0 / 5</span> espaços)</span><button class="btn btn-sm btn-primary" onclick="addItem()">+ Adicionar Item</button></div>
-      <div class="item-list" id="inventoryContainer"></div>
-      <div class="field" style="margin-top:16px;"><label>Anotações Gerais, Pistas & Histórico</label><textarea id="f_notes" rows="6" onchange="updateField('notes', this.value)"></textarea></div>
-    </div>
-
-    <div class="tab-content card" id="tab_gm">
-      <div class="card-title">
-        <span>Rastreador de Combate & Ameaças (Sincronizado na Mesa)</span>
-        <div style="display:flex; gap:6px;">
-          <button class="btn btn-sm" onclick="sortInitiative()">Ordenar Iniciativa</button>
-          <button class="btn btn-sm btn-primary" onclick="addCombatant()">+ Adicionar Combatente / Monstro</button>
-        </div>
+      <!-- ABAS SEPARADAS: PERÍCIAS | DANO | RITUAIS | HABILIDADES | INVENTÁRIO | MESTRE -->
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('skills', this)">Perícias</button>
+        <button class="tab-btn" onclick="switchTab('damage', this)">Dano</button>
+        <button class="tab-btn" onclick="switchTab('rituals', this)">Rituais</button>
+        <button class="tab-btn" onclick="switchTab('powers', this)">Habilidades & Poderes</button>
+        <button class="tab-btn" onclick="switchTab('inventory', this)">Inventário & Notas</button>
+        <button class="tab-btn" onclick="switchTab('gm', this)" style="margin-left:auto; border-color:#7f1d1d;">👁️ Escudo do Mestre (Iniciativa)</button>
       </div>
-      <div class="item-list" id="gmContainer"></div>
-    </div>
-  </main>
 
-  <aside class="dice-panel">
-    <div class="card-title" style="margin-bottom:4px;"><span>Rolagens da Mesa (Ao Vivo)</span><button class="btn btn-sm" onclick="clearLog()">Limpar</button></div>
-    <div class="quick-dice">
-      <button class="btn btn-sm" onclick="rollCustom(1, 20)">d20</button>
-      <button class="btn btn-sm" onclick="rollCustom(1, 12)">d12</button>
-      <button class="btn btn-sm" onclick="rollCustom(1, 10)">d10</button>
-      <button class="btn btn-sm" onclick="rollCustom(1, 8)">d8</button>
-      <button class="btn btn-sm" onclick="rollCustom(1, 6)">d6</button>
-      <button class="btn btn-sm" onclick="rollCustom(1, 4)">d4</button>
-      <button class="btn btn-sm" onclick="rollCustom(1, 100)">d100</button>
-      <button class="btn btn-sm" onclick="promptFormula()">Fórmula</button>
-    </div>
-    <div class="dice-log" id="diceLog"></div>
-  </aside>
+      <!-- ABA PERÍCIAS -->
+      <div class="tab-content active card" id="tab_skills">
+        <div class="card-title">
+          <span>Perícias do Agente</span>
+          <span style="font-size:0.72rem;">Selecione uma perícia para rolar ou clique no nome</span>
+        </div>
+        <div class="roll-bar">
+          <label style="font-size:0.75rem; color:var(--text-muted); text-transform:uppercase;">Perícia selecionada:</label>
+          <select id="selectedSkillRoll" style="min-width:170px;"></select>
+          <input type="number" id="extraSkillBonus" value="0" style="width:75px;" title="Bônus extra (ex: +2)">
+          <button class="btn btn-sm btn-primary" onclick="rollSelectedSkill()">🎲 Rolar Perícia</button>
+        </div>
+        <div class="skills-grid" id="skillsContainer"></div>
+      </div>
+
+      <!-- ABA DANO (SEPARADA DE PERÍCIAS E RITUAIS) -->
+      <div class="tab-content card" id="tab_damage">
+        <div class="card-title">
+          <span>Rolagem de Dano & Fontes de Dano</span>
+          <button class="btn btn-sm btn-primary" onclick="addDamageEntry()">+ Adicionar Dano</button>
+        </div>
+        <div class="roll-bar">
+          <label style="font-size:0.75rem; color:var(--text-muted); text-transform:uppercase;">Fonte de dano:</label>
+          <select id="selectedDamageRoll" style="min-width:190px;"></select>
+          <input type="text" id="customDamageFormula" placeholder="Ou fórmula (ex: 2d8+4)" style="width:165px;">
+          <button class="btn btn-sm btn-primary" onclick="rollSelectedDamage()">💥 Rolar Dano</button>
+        </div>
+        <div class="item-list" id="damageContainer"></div>
+      </div>
+
+      <!-- ABA RITUAIS (SEPARADA DE PERÍCIAS E DANO) -->
+      <div class="tab-content card" id="tab_rituals">
+        <div class="card-title">
+          <span>Grimório de Rituais</span>
+          <button class="btn btn-sm btn-primary" onclick="addRitual()">+ Adicionar Ritual</button>
+        </div>
+        <div class="roll-bar">
+          <label style="font-size:0.75rem; color:var(--text-muted); text-transform:uppercase;">Ritual selecionado:</label>
+          <select id="selectedRitualRoll" style="min-width:190px;"></select>
+          <button class="btn btn-sm btn-primary" onclick="rollSelectedRitualSkill()">🔮 Rolar Ocultismo</button>
+          <input type="text" id="ritualDamageFormula" placeholder="Dano/Efeito (ex: 4d6)" style="width:140px;">
+          <button class="btn btn-sm" onclick="rollSelectedRitualDamage()">💥 Rolar Dano do Ritual</button>
+        </div>
+        <div class="item-list" id="ritualsContainer"></div>
+      </div>
+
+      <div class="tab-content card" id="tab_powers">
+        <div class="card-title"><span>Poderes de Classe, Origem & Paranormais</span><button class="btn btn-sm btn-primary" onclick="addPower()">+ Adicionar Habilidade</button></div>
+        <div class="item-list" id="powersContainer"></div>
+      </div>
+
+      <div class="tab-content card" id="tab_inventory">
+        <div class="card-title"><span>Equipamentos (<span id="loadSummary">0 / 5</span> espaços)</span><button class="btn btn-sm btn-primary" onclick="addItem()">+ Adicionar Item</button></div>
+        <div class="item-list" id="inventoryContainer"></div>
+        <div class="field" style="margin-top:16px;"><label>Anotações Gerais, Pistas & Histórico</label><textarea id="f_notes" rows="6" onchange="updateField('notes', this.value)"></textarea></div>
+      </div>
+
+      <div class="tab-content card" id="tab_gm">
+        <div class="card-title">
+          <span>Rastreador de Combate & Ameaças (Sincronizado na Mesa)</span>
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-sm" onclick="sortInitiative()">Ordenar Iniciativa</button>
+            <button class="btn btn-sm btn-primary" onclick="addCombatant()">+ Adicionar Combatente / Monstro</button>
+          </div>
+        </div>
+        <div class="item-list" id="gmContainer"></div>
+      </div>
+    </main>
+
+    <aside class="dice-panel">
+      <div class="card-title" style="margin-bottom:4px;"><span>Rolagens da Mesa (Ao Vivo)</span><button class="btn btn-sm" onclick="clearLog()">Limpar</button></div>
+      <div class="quick-dice">
+        <button class="btn btn-sm" onclick="rollCustom(1, 20)">d20</button>
+        <button class="btn btn-sm" onclick="rollCustom(1, 12)">d12</button>
+        <button class="btn btn-sm" onclick="rollCustom(1, 10)">d10</button>
+        <button class="btn btn-sm" onclick="rollCustom(1, 8)">d8</button>
+        <button class="btn btn-sm" onclick="rollCustom(1, 6)">d6</button>
+        <button class="btn btn-sm" onclick="rollCustom(1, 4)">d4</button>
+        <button class="btn btn-sm" onclick="rollCustom(1, 100)">d100</button>
+        <button class="btn btn-sm" onclick="promptFormula()">Fórmula</button>
+      </div>
+      <div class="dice-log" id="diceLog"></div>
+    </aside>
+  </div>
 
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-  import { getFirestore, doc, collection, onSnapshot, setDoc, deleteDoc, addDoc, getDocs, query, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  import { getFirestore, doc, getDoc, collection, onSnapshot, setDoc, deleteDoc, addDoc, getDocs, query, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyDTz1zlEkmChRJjYWo_Evy9TWLJPEviNx0",
@@ -342,13 +429,19 @@
     { name: "Tecnologia", attr: "INT" }, { name: "Vontade", attr: "PRE" }
   ];
 
-  let roomId = localStorage.getItem("ordem_room") || "principal";
+  let db = null;
+  let roomId = null;
   let agents = [];
   let activeId = localStorage.getItem("ordem_active_agent") || null;
   let combatants = [];
-  let db = null;
+  let unsubs = [];
 
-  document.getElementById("roomLabel").textContent = roomId;
+  try {
+    const app = initializeApp(firebaseConfig);
+    db = getFirestore(app);
+  } catch (e) {
+    console.error(e);
+  }
 
   function setConnStatus(mode, text) {
     const dot = document.getElementById("connDot");
@@ -356,6 +449,26 @@
     dot.className = "conn-dot" + (mode === "online" ? " online" : mode === "error" ? " error" : "");
     dot.title = text;
     if (msg) msg.textContent = text;
+  }
+
+  function showLoginError(text) {
+    const el = document.getElementById("loginError");
+    el.textContent = text;
+    el.style.display = "block";
+  }
+
+  function hideLoginError() {
+    const el = document.getElementById("loginError");
+    el.style.display = "none";
+  }
+
+  function sanitizeRoomId(raw) {
+    return (raw || "").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "-");
+  }
+
+  async function hashPass(pass) {
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(pass));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
   }
 
   function defaultAgent(name = "Agente 01") {
@@ -367,7 +480,12 @@
       attrs: { AGI: 1, FOR: 1, INT: 1, PRE: 1, VIG: 1 },
       peTurn: 1, pvCur: 20, pvMax: 20, peCur: 2, peMax: 2, sanCur: 12, sanMax: 12,
       def: 11, block: 0, dodge: 11, move: "9m",
-      skills, attacks: [], rituals: [], powers: [], inventory: [], notes: ""
+      skills,
+      damages: [{ name: "Ataque / Golpe", formula: "1d8+2", type: "Balístico/Corte" }],
+      rituals: [],
+      powers: [],
+      inventory: [],
+      notes: ""
     };
   }
 
@@ -376,7 +494,7 @@
   }
 
   async function saveAgentToCloud(ag) {
-    if (!ag || !db) return;
+    if (!ag || !db || !roomId) return;
     try {
       await setDoc(doc(db, "mesas", roomId, "agentes", ag.id), ag);
       setConnStatus("online", "Sincronizado com o Firestore");
@@ -386,7 +504,7 @@
   }
 
   async function saveCombatantsToCloud() {
-    if (!db) return;
+    if (!db || !roomId) return;
     try {
       await setDoc(doc(db, "mesas", roomId, "estado", "combate"), { list: combatants });
       setConnStatus("online", "Sincronizado com o Firestore");
@@ -395,16 +513,86 @@
     }
   }
 
-  function initRealtime() {
-    try {
-      const app = initializeApp(firebaseConfig);
-      db = getFirestore(app);
-    } catch (e) {
-      setConnStatus("error", "Falha ao iniciar Firebase: " + e.message);
+  function clearSubscriptions() {
+    unsubs.forEach(fn => { try { fn(); } catch (_) {} });
+    unsubs = [];
+  }
+
+  async function enterRoom(cleanId, passHash) {
+    if (!db) {
+      showLoginError("Não foi possível iniciar o Firebase Firestore.");
       return;
     }
+    const btn = document.getElementById("loginSubmitBtn");
+    btn.disabled = true;
+    btn.textContent = "Verificando mesa...";
+    hideLoginError();
 
-    onSnapshot(collection(db, "mesas", roomId, "agentes"), async (snap) => {
+    try {
+      const metaRef = doc(db, "mesas", cleanId, "meta", "acesso");
+      const metaSnap = await getDoc(metaRef);
+
+      if (!metaSnap.exists()) {
+        await setDoc(metaRef, { passHash, createdAt: Date.now() });
+      } else {
+        const storedHash = metaSnap.data().passHash;
+        if (storedHash && storedHash !== passHash) {
+          showLoginError("Senha incorreta para este ID de mesa.");
+          btn.disabled = false;
+          btn.textContent = "Entrar na Mesa";
+          return;
+        }
+      }
+
+      roomId = cleanId;
+      localStorage.setItem("ordem_room_id", cleanId);
+      localStorage.setItem("ordem_room_pass_hash", passHash);
+      document.getElementById("roomLabel").textContent = cleanId;
+      document.getElementById("loginOverlay").style.display = "none";
+      document.getElementById("appShell").classList.add("unlocked");
+      startRealtime();
+    } catch (err) {
+      showLoginError("Erro ao acessar a mesa: " + (err.code || err.message));
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Entrar na Mesa";
+    }
+  }
+
+  window.handleRoomLogin = async (ev) => {
+    ev.preventDefault();
+    const rawId = document.getElementById("loginRoomId").value;
+    const rawPass = document.getElementById("loginRoomPass").value;
+    const cleanId = sanitizeRoomId(rawId);
+
+    if (!cleanId || cleanId.length < 2) {
+      return showLoginError("Digite um ID de mesa válido (mínimo 2 caracteres).");
+    }
+    if (!rawPass || rawPass.length < 3) {
+      return showLoginError("Digite uma senha (mínimo 3 caracteres).");
+    }
+    const pHash = await hashPass(rawPass);
+    await enterRoom(cleanId, pHash);
+  };
+
+  window.lockRoom = () => {
+    clearSubscriptions();
+    localStorage.removeItem("ordem_room_id");
+    localStorage.removeItem("ordem_room_pass_hash");
+    roomId = null;
+    agents = [];
+    combatants = [];
+    document.getElementById("appShell").classList.remove("unlocked");
+    document.getElementById("loginOverlay").style.display = "flex";
+    document.getElementById("loginRoomPass").value = "";
+    hideLoginError();
+  };
+
+  function startRealtime() {
+    clearSubscriptions();
+    setConnStatus("connecting", "Conectando ao Firebase Firestore...");
+
+    const unsubAgents = onSnapshot(collection(db, "mesas", roomId, "agentes"), async (snap) => {
       setConnStatus("online", "Conectado em tempo real");
       const list = [];
       snap.forEach(d => list.push(d.data()));
@@ -431,7 +619,7 @@
       console.error(err);
     });
 
-    onSnapshot(doc(db, "mesas", roomId, "estado", "combate"), (snap) => {
+    const unsubCombat = onSnapshot(doc(db, "mesas", roomId, "estado", "combate"), (snap) => {
       combatants = snap.exists() ? (snap.data().list || []) : [];
       renderGM();
     }, (err) => {
@@ -439,7 +627,7 @@
     });
 
     const qRolls = query(collection(db, "mesas", roomId, "rolagens"), orderBy("ts", "desc"), limit(30));
-    onSnapshot(qRolls, (snap) => {
+    const unsubRolls = onSnapshot(qRolls, (snap) => {
       const log = document.getElementById("diceLog");
       log.innerHTML = "";
       snap.forEach(d => {
@@ -457,12 +645,9 @@
     }, (err) => {
       console.error(err);
     });
-  }
 
-  window.changeRoom = () => {
-    const r = prompt("Digite o código da mesa:", roomId);
-    if (r && r.trim()) { localStorage.setItem("ordem_room", r.trim().toLowerCase()); location.reload(); }
-  };
+    unsubs.push(unsubAgents, unsubCombat, unsubRolls);
+  }
 
   window.createAgent = async () => {
     const ag = defaultAgent("Agente " + (agents.length + 1));
@@ -477,7 +662,7 @@
     e.stopPropagation();
     if (agents.length <= 1) return alert("Mantenha pelo menos uma ficha ativa.");
     if (!confirm("Excluir esta ficha permanentemente?")) return;
-    if (db) await deleteDoc(doc(db, "mesas", roomId, "agentes", id));
+    if (db && roomId) await deleteDoc(doc(db, "mesas", roomId, "agentes", id));
   };
 
   window.selectAgent = (id) => { activeId = id; localStorage.setItem("ordem_active_agent", id); renderAll(); };
@@ -486,11 +671,26 @@
   window.updateVital = async (key, val) => { const ag = activeAgent(); if (!ag) return; ag[key] = Number(val) || 0; renderAll(); await saveAgentToCloud(ag); };
   window.modVital = async (type, delta) => { const ag = activeAgent(); if (!ag) return; ag[type + "Cur"] = Math.max(0, (Number(ag[type + "Cur"]) || 0) + delta); renderAll(); await saveAgentToCloud(ag); };
   window.updateSkill = async (name, field, val) => { const ag = activeAgent(); if (!ag) return; ag.skills[name][field] = val; renderAll(); await saveAgentToCloud(ag); };
-  window.editList = async (listName, idx, field, val) => { const ag = activeAgent(); if (!ag) return; ag[listName][idx][field] = val; await saveAgentToCloud(ag); };
+  window.editList = async (listName, idx, field, val) => { const ag = activeAgent(); if (!ag) return; ag[listName][idx][field] = val; renderAll(); await saveAgentToCloud(ag); };
   window.removeList = async (listName, idx) => { const ag = activeAgent(); if (!ag) return; ag[listName].splice(idx, 1); renderAll(); await saveAgentToCloud(ag); };
 
-  window.addAttack = async () => { const ag = activeAgent(); if (!ag) return; ag.attacks.push({ name: "Nova Arma", skill: "Luta", bonus: 0, damage: "1d8+2", crit: "19/x2" }); renderAll(); await saveAgentToCloud(ag); };
-  window.addRitual = async () => { const ag = activeAgent(); if (!ag) return; ag.rituals.push({ name: "Novo Ritual", element: "Sangue", circle: "1º", cost: "1 PE", exec: "Padrão", range: "Curto", desc: "" }); renderAll(); await saveAgentToCloud(ag); };
+  window.addDamageEntry = async () => {
+    const ag = activeAgent();
+    if (!ag) return;
+    ag.damages = ag.damages || [];
+    ag.damages.push({ name: "Nova Fonte de Dano", formula: "1d8+2", type: "Impacto" });
+    renderAll();
+    await saveAgentToCloud(ag);
+  };
+
+  window.addRitual = async () => {
+    const ag = activeAgent();
+    if (!ag) return;
+    ag.rituals.push({ name: "Novo Ritual", element: "Sangue", circle: "1º", cost: "1 PE", exec: "Padrão", range: "Curto", damage: "2d6", desc: "" });
+    renderAll();
+    await saveAgentToCloud(ag);
+  };
+
   window.addPower = async () => { const ag = activeAgent(); if (!ag) return; ag.powers.push({ name: "Nova Habilidade", source: "Classe", desc: "" }); renderAll(); await saveAgentToCloud(ag); };
   window.addItem = async () => { const ag = activeAgent(); if (!ag) return; ag.inventory.push({ name: "Novo Item", cat: "I", spaces: 1, desc: "" }); renderAll(); await saveAgentToCloud(ag); };
 
@@ -505,7 +705,7 @@
       author: ag ? ag.name : "Mestre", label, total, detail, crit, fumble,
       time: new Date().toTimeString().slice(0, 5), ts: Date.now()
     };
-    if (db) {
+    if (db && roomId) {
       try {
         await addDoc(collection(db, "mesas", roomId, "rolagens"), entry);
         setConnStatus("online", "Rolagem enviada ao Firestore");
@@ -535,13 +735,51 @@
     await publishRoll(customLabel || `${skillName} (${sk.attr})`, chosen + mod, `Dados: [${rolls.join(", ")}] → ${chosen} + ${mod}`, chosen === 20, chosen === 1);
   };
 
+  window.rollSelectedSkill = async () => {
+    const skillName = document.getElementById("selectedSkillRoll").value;
+    const extra = Number(document.getElementById("extraSkillBonus").value) || 0;
+    if (!skillName) return;
+    await rollSkill(skillName, extra, extra ? `${skillName} (+${extra})` : null);
+  };
+
   window.rollDamage = async (formula, label) => {
-    const m = formula.replace(/\s+/g, "").match(/^(\d+)d(\d+)([+-]\d+)?$/i);
+    const m = (formula || "").replace(/\s+/g, "").match(/^(\d+)d(\d+)([+-]\d+)?$/i);
     if (!m) return alert("Use formato simples como 2d6+3 ou 1d8");
     const qtd = Number(m[1]), faces = Number(m[2]), mod = Number(m[3] || 0);
     const rolls = Array.from({ length: qtd }, () => Math.floor(Math.random() * faces) + 1);
     const sum = rolls.reduce((a, b) => a + b, 0) + mod;
     await publishRoll(label, sum, `${formula} → [${rolls.join(", ")}] ${mod >= 0 ? "+" + mod : mod}`);
+  };
+
+  window.rollSelectedDamage = async () => {
+    const ag = activeAgent();
+    const custom = document.getElementById("customDamageFormula").value.trim();
+    if (custom) {
+      await rollDamage(custom, `Dano (${custom})`);
+      return;
+    }
+    const idx = Number(document.getElementById("selectedDamageRoll").value);
+    const item = ag && ag.damages && ag.damages[idx];
+    if (!item) return alert("Cadastre ou digite uma fórmula de dano.");
+    await rollDamage(item.formula, `Dano: ${item.name}`);
+  };
+
+  window.rollSelectedRitualSkill = async () => {
+    const ag = activeAgent();
+    const idx = Number(document.getElementById("selectedRitualRoll").value);
+    const rit = ag && ag.rituals && ag.rituals[idx];
+    const label = rit ? `Ocultismo — Ritual: ${rit.name}` : "Ocultismo (Ritual)";
+    await rollSkill("Ocultismo", 0, label);
+  };
+
+  window.rollSelectedRitualDamage = async () => {
+    const ag = activeAgent();
+    const idx = Number(document.getElementById("selectedRitualRoll").value);
+    const rit = ag && ag.rituals && ag.rituals[idx];
+    const inputFormula = document.getElementById("ritualDamageFormula").value.trim();
+    const formula = inputFormula || (rit && rit.damage) || "";
+    if (!formula) return alert("Informe o dano/efeito do ritual (ex: 3d6).");
+    await rollDamage(formula, rit ? `Ritual (${rit.name})` : `Dano Ritual (${formula})`);
   };
 
   window.rollCustom = async (qtd, faces) => {
@@ -551,11 +789,44 @@
   };
 
   window.promptFormula = () => { const f = prompt("Digite a fórmula (ex: 3d6+4):", "2d6+2"); if (f) rollDamage(f, `Fórmula (${f})`); };
-  window.clearLog = async () => { if (!confirm("Limpar histórico de rolagens?")) return; if (!db) return; const snap = await getDocs(collection(db, "mesas", roomId, "rolagens")); snap.forEach(d => deleteDoc(d.ref)); };
+  window.clearLog = async () => { if (!confirm("Limpar histórico de rolagens?")) return; if (!db || !roomId) return; const snap = await getDocs(collection(db, "mesas", roomId, "rolagens")); snap.forEach(d => deleteDoc(d.ref)); };
+
+  function syncSelectors(ag) {
+    // Seletor de Perícia
+    const skillSel = document.getElementById("selectedSkillRoll");
+    const prevSkill = skillSel.value;
+    skillSel.innerHTML = SKILL_DEFS.map(s => `<option value="${s.name}">${s.name} (${s.attr})</option>`).join("");
+    if (prevSkill && SKILL_DEFS.some(s => s.name === prevSkill)) skillSel.value = prevSkill;
+
+    // Seletor de Dano
+    const dmgSel = document.getElementById("selectedDamageRoll");
+    const prevDmg = dmgSel.value;
+    const damages = (ag && ag.damages) || [];
+    dmgSel.innerHTML = damages.length
+      ? damages.map((d, i) => `<option value="${i}">${d.name} (${d.formula})</option>`).join("")
+      : `<option value="">Nenhum dano cadastrado</option>`;
+    if (prevDmg !== "" && damages[Number(prevDmg)]) dmgSel.value = prevDmg;
+
+    // Seletor de Ritual
+    const ritSel = document.getElementById("selectedRitualRoll");
+    const prevRit = ritSel.value;
+    const rituals = (ag && ag.rituals) || [];
+    ritSel.innerHTML = rituals.length
+      ? rituals.map((r, i) => `<option value="${i}">${r.name} (${r.element})</option>`).join("")
+      : `<option value="">Nenhum ritual cadastrado</option>`;
+    if (prevRit !== "" && rituals[Number(prevRit)]) ritSel.value = prevRit;
+
+    const ritDmgInput = document.getElementById("ritualDamageFormula");
+    const activeRit = rituals[Number(ritSel.value) || 0];
+    if (activeRit && document.activeElement !== ritDmgInput && !ritDmgInput.value) {
+      ritDmgInput.placeholder = activeRit.damage ? `Padrão: ${activeRit.damage}` : "Dano/Efeito (ex: 4d6)";
+    }
+  }
 
   function renderAll() {
     const ag = activeAgent();
     if (!ag) return;
+
     const list = document.getElementById("agentList");
     list.innerHTML = "";
     agents.forEach(a => {
@@ -583,6 +854,7 @@
       document.getElementById("badge_" + t).style.display = cur <= Math.floor(max / 2) ? "inline-block" : "none";
     });
 
+    // Perícias
     const sc = document.getElementById("skillsContainer");
     sc.innerHTML = "";
     SKILL_DEFS.forEach(def => {
@@ -605,34 +877,38 @@
       sc.appendChild(row);
     });
 
-    const ac = document.getElementById("attacksContainer"); ac.innerHTML = "";
-    (ag.attacks || []).forEach((atk, i) => {
-      const div = document.createElement("div"); div.className = "list-card";
+    // Dano (aba separada)
+    const dc = document.getElementById("damageContainer");
+    dc.innerHTML = "";
+    (ag.damages || []).forEach((d, i) => {
+      const div = document.createElement("div");
+      div.className = "list-card";
       div.innerHTML = `<div class="list-card-row">
-        <input style="flex:2; font-weight:700;" value="${atk.name}" onchange="editList('attacks',${i},'name',this.value)">
-        <select onchange="editList('attacks',${i},'skill',this.value)"><option value="Luta" ${atk.skill==='Luta'?'selected':''}>Luta</option><option value="Pontaria" ${atk.skill==='Pontaria'?'selected':''}>Pontaria</option><option value="Ocultismo" ${atk.skill==='Ocultismo'?'selected':''}>Ocultismo</option></select>
-        <input style="width:65px;" type="number" value="${atk.bonus}" onchange="editList('attacks',${i},'bonus',Number(this.value))">
-        <input style="width:90px;" value="${atk.damage}" onchange="editList('attacks',${i},'damage',this.value)">
-        <input style="width:80px;" value="${atk.crit}" onchange="editList('attacks',${i},'crit',this.value)">
-        <button class="btn btn-sm btn-primary" onclick="rollSkill('${atk.skill}', ${atk.bonus}, 'Ataque: ${atk.name}')">⚔️ Atacar</button>
-        <button class="btn btn-sm" onclick="rollDamage('${atk.damage}', 'Dano: ${atk.name}')">💥 Dano</button>
-        <button class="btn btn-sm btn-danger" onclick="removeList('attacks',${i})">✕</button>
+        <input style="flex:2; font-weight:700;" value="${d.name}" placeholder="Nome (ex: Fuzil / Ritual)" onchange="editList('damages',${i},'name',this.value)">
+        <input style="width:115px;" value="${d.formula}" placeholder="Ex: 2d10+3" onchange="editList('damages',${i},'formula',this.value)">
+        <input style="flex:1;" value="${d.type || ""}" placeholder="Tipo (ex: Balístico)" onchange="editList('damages',${i},'type',this.value)">
+        <button class="btn btn-sm btn-primary" onclick="rollDamage('${d.formula}', 'Dano: ${d.name}')">💥 Rolar</button>
+        <button class="btn btn-sm btn-danger" onclick="removeList('damages',${i})">✕</button>
       </div>`;
-      ac.appendChild(div);
+      dc.appendChild(div);
     });
 
-    const rc = document.getElementById("ritualsContainer"); rc.innerHTML = "";
+    // Rituais (aba separada)
+    const rc = document.getElementById("ritualsContainer");
+    rc.innerHTML = "";
     const colors = { Sangue: "var(--sangue)", Morte: "var(--morte)", Energia: "var(--energia)", Conhecimento: "var(--conhecimento)", Medo: "var(--medo)" };
     (ag.rituals || []).forEach((r, i) => {
-      const div = document.createElement("div"); div.className = "list-card"; div.style.borderLeft = "4px solid " + (colors[r.element] || "#fff");
+      const div = document.createElement("div");
+      div.className = "list-card";
+      div.style.borderLeft = "4px solid " + (colors[r.element] || "#fff");
       div.innerHTML = `<div class="list-card-row">
         <input style="flex:2; font-weight:700;" value="${r.name}" onchange="editList('rituals',${i},'name',this.value)">
         <select onchange="editList('rituals',${i},'element',this.value)">${["Sangue","Morte","Energia","Conhecimento","Medo"].map(el => `<option value="${el}" ${r.element===el?'selected':''}>${el}</option>`).join("")}</select>
         <input style="width:55px;" value="${r.circle}" onchange="editList('rituals',${i},'circle',this.value)">
         <input style="width:70px;" value="${r.cost}" onchange="editList('rituals',${i},'cost',this.value)">
         <input style="width:90px;" value="${r.exec}" onchange="editList('rituals',${i},'exec',this.value)">
-        <input style="width:90px;" value="${r.range}" onchange="editList('rituals',${i},'range',this.value)">
-        <button class="btn btn-sm" onclick="rollSkill('Ocultismo', 0, 'Custo do Medo (${r.name})')">🔮 Ocultismo</button>
+        <input style="width:85px;" value="${r.damage || ""}" placeholder="Dano (3d6)" onchange="editList('rituals',${i},'damage',this.value)">
+        <button class="btn btn-sm" onclick="rollSkill('Ocultismo', 0, 'Ocultismo — Ritual: ${r.name}')">🔮 Teste</button>
         <button class="btn btn-sm btn-danger" onclick="removeList('rituals',${i})">✕</button>
       </div><textarea rows="2" onchange="editList('rituals',${i},'desc',this.value)">${r.desc || ""}</textarea>`;
       rc.appendChild(div);
@@ -654,6 +930,8 @@
       ic.appendChild(div);
     });
     document.getElementById("loadSummary").textContent = `${usedSpaces} / ${Math.max(2, (Number(ag.attrs.FOR) || 0) * 5)}`;
+
+    syncSelectors(ag);
   }
 
   function renderGM() {
@@ -691,7 +969,13 @@
     reader.readAsText(file);
   };
 
-  initRealtime();
+  // Auto-login se já houver sessão salva neste navegador
+  const savedId = localStorage.getItem("ordem_room_id");
+  const savedHash = localStorage.getItem("ordem_room_pass_hash");
+  if (savedId && savedHash) {
+    document.getElementById("loginRoomId").value = savedId;
+    enterRoom(savedId, savedHash);
+  }
 </script>
 </body>
 </html>
