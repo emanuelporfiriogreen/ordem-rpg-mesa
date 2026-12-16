@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>O.R.D.E.M. // Terminal Online da Mesa</title>
+<style>
+  :root {
+    --bg-dark: #09090b; --bg-panel: #111115; --bg-card: #18181f; --bg-input: #0e0e12;
+    --border: #272732; --text-main: #e4e4e7; --text-muted: #8e8e9e;
+    --accent: #dc2626; --accent-hover: #ef4444;
+    --pv-color: #dc2626; --pe-color: #eab308; --san-color: #3b82f6;
+    --sangue: #ef4444; --morte: #a1a1aa; --energia: #a855f7; --conhecimento: #f59e0b; --medo: #38bdf8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+  body { background: var(--bg-dark); color: var(--text-main); display: flex; height: 100vh; overflow: hidden; }
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg-dark); }
+  ::-webkit-scrollbar-thumb { background: #333340; border-radius: 3px; }
+  .sidebar { width: 250px; background: var(--bg-panel); border-right: 1px solid var(--border); display: flex; flex-direction: column; padding: 14px; gap: 12px; flex-shrink: 0; }
+  .brand { font-size: 1.05rem; font-weight: 800; letter-spacing: 1.5px; color: var(--accent); border-bottom: 1px solid var(--border); padding-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+  .conn-dot { width: 9px; height: 9px; border-radius: 50%; background: #eab308; display: inline-block; }
+  .conn-dot.online { background: #22c55e; box-shadow: 0 0 8px #22c55e; }
+  .conn-dot.error { background: #ef4444; }
+  .agent-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+  .agent-item { padding: 10px; border-radius: 6px; background: var(--bg-card); border: 1px solid var(--border); cursor: pointer; transition: 0.15s; display: flex; justify-content: space-between; align-items: center; }
+  .agent-item:hover { border-color: #444455; }
+  .agent-item.active { border-color: var(--accent); background: #1f1416; }
+  .agent-item-info strong { display: block; font-size: 0.9rem; }
+  .agent-item-info small { color: var(--text-muted); font-size: 0.75rem; }
+  .btn { background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border); padding: 8px 12px; border-radius: 5px; cursor: pointer; font-size: 0.85rem; font-weight: 600; transition: 0.15s; text-align: center; }
+  .btn:hover { background: #23232e; border-color: #4b4b5e; }
+  .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn-primary:hover { background: var(--accent-hover); }
+  .btn-sm { padding: 4px 8px; font-size: 0.75rem; }
+  .btn-danger { color: #f87171; border-color: #451a1a; }
+  .btn-danger:hover { background: #451a1a; }
+  .main { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+  .header-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; background: var(--bg-panel); padding: 16px; border-radius: 8px; border: 1px solid var(--border); }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field label { font-size: 0.7rem; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.5px; }
+  .field input, .field select, textarea { background: var(--bg-input); border: 1px solid var(--border); color: var(--text-main); padding: 7px 9px; border-radius: 4px; font-size: 0.9rem; width: 100%; }
+  .field input:focus, .field select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+  .top-section { display: grid; grid-template-columns: 320px 1fr; gap: 16px; }
+  @media (max-width: 1100px) { .top-section { grid-template-columns: 1fr; } }
+  .card { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 8px; padding: 16px; }
+  .card-title { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1.2px; color: var(--text-muted); margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+  .attr-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .attr-box { background: var(--bg-card); border: 1px solid var(--border); border-radius: 6px; padding: 8px; text-align: center; transition: 0.15s; }
+  .attr-box:hover { border-color: var(--accent); }
+  .attr-name { font-size: 0.75rem; font-weight: 700; color: var(--text-muted); cursor: pointer; display: block; }
+  .attr-box input { width: 48px; text-align: center; font-size: 1.3rem; font-weight: 800; background: transparent; border: none; color: #fff; margin: 4px 0; }
+  .attr-roll-btn { display: block; width: 100%; font-size: 0.7rem; background: #22222b; border: none; color: var(--text-muted); padding: 3px; border-radius: 3px; cursor: pointer; }
+  .attr-roll-btn:hover { background: var(--accent); color: #fff; }
+  .vitals-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 12px; }
+  .vital-box { background: var(--bg-card); border: 1px solid var(--border); border-radius: 6px; padding: 10px; }
+  .vital-header { display: flex; justify-content: space-between; font-size: 0.8rem; font-weight: 700; margin-bottom: 6px; }
+  .bar-bg { height: 10px; background: #09090b; border-radius: 5px; overflow: hidden; margin-bottom: 8px; }
+  .bar-fill { height: 100%; transition: width 0.2s; }
+  .vital-controls { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+  .vital-controls input { width: 46px; text-align: center; background: var(--bg-input); border: 1px solid var(--border); color: #fff; padding: 3px; border-radius: 4px; font-weight: 700; }
+  .status-badge { font-size: 0.68rem; padding: 2px 6px; border-radius: 3px; background: #450a0a; color: #fca5a5; font-weight: 700; display: none; }
+  .substats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--border); padding-bottom: 8px; flex-wrap: wrap; }
+  .tab-btn { background: var(--bg-card); border: 1px solid var(--border); color: var(--text-muted); padding: 8px 14px; border-radius: 5px; cursor: pointer; font-weight: 600; font-size: 0.85rem; }
+  .tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+  .skills-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 8px; }
+  .skill-row { display: grid; grid-template-columns: 1fr 54px 92px 46px 42px; align-items: center; gap: 6px; background: var(--bg-card); padding: 6px 10px; border-radius: 5px; border: 1px solid var(--border); font-size: 0.85rem; }
+  .skill-name { cursor: pointer; font-weight: 600; }
+  .skill-name:hover { color: var(--accent); }
+  .skill-row select, .skill-row input { background: var(--bg-input); border: 1px solid var(--border); color: var(--text-main); padding: 3px 4px; border-radius: 4px; font-size: 0.78rem; }
+  .skill-total { text-align: center; font-weight: 800; color: #fff; }
+  .item-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+  .list-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 6px; padding: 10px; display: flex; flex-direction: column; gap: 6px; }
+  .list-card-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .list-card-row input, .list-card-row select { background: var(--bg-input); border: 1px solid var(--border); color: var(--text-main); padding: 5px 8px; border-radius: 4px; font-size: 0.85rem; }
+  .dice-panel { width: 290px; background: var(--bg-panel); border-left: 1px solid var(--border); display: flex; flex-direction: column; padding: 14px; gap: 10px; flex-shrink: 0; }
+  .quick-dice { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+  .dice-log { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+  .log-entry { background: var(--bg-card); border: 1px solid var(--border); border-left: 3px solid var(--accent); padding: 8px 10px; border-radius: 5px; font-size: 0.82rem; animation: fadeIn 0.2s; }
+  .log-entry.crit { border-left-color: #22c55e; background: #0f2417; }
+  .log-entry.fumble { border-left-color: #ef4444; background: #291111; }
+  .log-header { display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--text-muted); }
+  .log-result { font-size: 1.2rem; font-weight: 800; color: #fff; margin: 2px 0; }
+  .log-detail { color: var(--text-muted); font-size: 0.75rem; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <span>O.R.D.E.M. // ONLINE</span>
+      <span class="conn-dot" id="connDot" title="Conectando ao servidor..."></span>
+    </div>
+    <div style="font-size:0.72rem; color:var(--text-muted); display:flex; justify-content:space-between; align-items:center;">
+      <span>Mesa: <strong id="roomLabel" style="color:#fff;">principal</strong></span>
+      <button class="btn btn-sm" onclick="changeRoom()">Trocar Mesa</button>
+    </div>
+    <button class="btn btn-primary" onclick="createAgent()">+ Novo Agente</button>
+    <div class="agent-list" id="agentList"></div>
+    <div style="display:flex; flex-direction:column; gap:6px; border-top:1px solid var(--border); padding-top:10px;">
+      <button class="btn btn-sm" onclick="exportAll()">💾 Baixar Backup (.JSON)</button>
+      <button class="btn btn-sm" onclick="document.getElementById('importFile').click()">📂 Restaurar Backup</button>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importAll(event)">
+    </div>
+  </aside>
+
+  <main class="main" id="mainSheet">
+    <div class="header-grid">
+      <div class="field" style="grid-column: span 2;">
+        <label>Nome do Personagem</label>
+        <input type="text" id="f_name" onchange="updateField('name', this.value)">
+      </div>
+      <div class="field">
+        <label>Jogador</label>
+        <input type="text" id="f_player" onchange="updateField('player', this.value)">
+      </div>
+      <div class="field">
+        <label>Origem</label>
+        <input type="text" id="f_origin" onchange="updateField('origin', this.value)">
+      </div>
+      <div class="field">
+        <label>Classe</label>
+        <select id="f_class" onchange="updateField('class', this.value)">
+          <option value="Combatente">Combatente</option>
+          <option value="Especialista">Especialista</option>
+          <option value="Ocultista">Ocultista</option>
+          <option value="Mundano">Mundano</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Trilha</label>
+        <input type="text" id="f_trail" onchange="updateField('trail', this.value)">
+      </div>
+      <div class="field">
+        <label>NEX (%)</label>
+        <input type="number" id="f_nex" min="0" max="99" step="5" onchange="updateField('nex', Number(this.value))">
+      </div>
+      <div class="field">
+        <label>Patente</label>
+        <select id="f_rank" onchange="updateField('rank', this.value)">
+          <option value="Recruta">Recruta</option>
+          <option value="Operador">Operador</option>
+          <option value="Agente Especial">Agente Especial</option>
+          <option value="Oficial de Operações">Oficial de Operações</option>
+          <option value="Agente de Elite">Agente de Elite</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="top-section">
+      <div class="card">
+        <div class="card-title">Atributos <span>(Clique para rolar)</span></div>
+        <div class="attr-grid">
+          <div class="attr-box">
+            <span class="attr-name" onclick="rollAttribute('AGI')">AGILIDADE</span>
+            <input type="number" id="attr_AGI" min="0" max="10" onchange="updateAttr('AGI', this.value)">
+            <button class="attr-roll-btn" onclick="rollAttribute('AGI')">🎲 Rolar AGI</button>
+          </div>
+          <div class="attr-box">
+            <span class="attr-name" onclick="rollAttribute('FOR')">FORÇA</span>
+            <input type="number" id="attr_FOR" min="0" max="10" onchange="updateAttr('FOR', this.value)">
+            <button class="attr-roll-btn" onclick="rollAttribute('FOR')">🎲 Rolar FOR</button>
+          </div>
+          <div class="attr-box">
+            <span class="attr-name" onclick="rollAttribute('INT')">INTELECTO</span>
+            <input type="number" id="attr_INT" min="0" max="10" onchange="updateAttr('INT', this.value)">
+            <button class="attr-roll-btn" onclick="rollAttribute('INT')">🎲 Rolar INT</button>
+          </div>
+          <div class="attr-box">
+            <span class="attr-name" onclick="rollAttribute('PRE')">PRESENÇA</span>
+            <input type="number" id="attr_PRE" min="0" max="10" onchange="updateAttr('PRE', this.value)">
+            <button class="attr-roll-btn" onclick="rollAttribute('PRE')">🎲 Rolar PRE</button>
+          </div>
+          <div class="attr-box">
+            <span class="attr-name" onclick="rollAttribute('VIG')">VIGOR</span>
+            <input type="number" id="attr_VIG" min="0" max="10" onchange="updateAttr('VIG', this.value)">
+            <button class="attr-roll-btn" onclick="rollAttribute('VIG')">🎲 Rolar VIG</button>
+          </div>
+          <div class="attr-box" style="display:flex; flex-direction:column; justify-content:center; align-items:center;">
+            <span class="attr-name" style="cursor:default;">PE / TURNO</span>
+            <input type="number" id="f_peTurn" min="1" max="20" onchange="updateField('peTurn', Number(this.value))">
+            <span style="font-size:0.65rem; color:var(--text-muted);">Limite</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Status Vitais & Combate</div>
+        <div class="vitals-grid">
+          <div class="vital-box">
+            <div class="vital-header">
+              <span style="color:var(--pv-color)">PONTOS DE VIDA</span>
+              <span class="status-badge" id="badge_pv">MACHUCADO</span>
+            </div>
+            <div class="bar-bg"><div class="bar-fill" id="bar_pv" style="background:var(--pv-color); width:100%;"></div></div>
+            <div class="vital-controls">
+              <button class="btn btn-sm" onclick="modVital('pv', -1)">-1</button>
+              <div>
+                <input type="number" id="v_pvCur" onchange="updateVital('pvCur', this.value)"> /
+                <input type="number" id="v_pvMax" onchange="updateVital('pvMax', this.value)">
+              </div>
+              <button class="btn btn-sm" onclick="modVital('pv', 1)">+1</button>
+            </div>
+          </div>
+          <div class="vital-box">
+            <div class="vital-header">
+              <span style="color:var(--pe-color)">ESFORÇO (PE)</span>
+              <span class="status-badge" id="badge_pe" style="background:#422006; color:#fde047;">EXAUSTO</span>
+            </div>
+            <div class="bar-bg"><div class="bar-fill" id="bar_pe" style="background:var(--pe-color); width:100%;"></div></div>
+            <div class="vital-controls">
+              <button class="btn btn-sm" onclick="modVital('pe', -1)">-1</button>
+              <div>
+                <input type="number" id="v_peCur" onchange="updateVital('peCur', this.value)"> /
+                <input type="number" id="v_peMax" onchange="updateVital('peMax', this.value)">
+              </div>
+              <button class="btn btn-sm" onclick="modVital('pe', 1)">+1</button>
+            </div>
+          </div>
+          <div class="vital-box">
+            <div class="vital-header">
+              <span style="color:var(--san-color)">SANIDADE</span>
+              <span class="status-badge" id="badge_san" style="background:#172554; color:#93c5fd;">PERTURBADO</span>
+            </div>
+            <div class="bar-bg"><div class="bar-fill" id="bar_san" style="background:var(--san-color); width:100%;"></div></div>
+            <div class="vital-controls">
+              <button class="btn btn-sm" onclick="modVital('san', -1)">-1</button>
+              <div>
+                <input type="number" id="v_sanCur" onchange="updateVital('sanCur', this.value)"> /
+                <input type="number" id="v_sanMax" onchange="updateVital('sanMax', this.value)">
+              </div>
+              <button class="btn btn-sm" onclick="modVital('san', 1)">+1</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="substats-row">
+          <div class="field"><label>Defesa Total</label><input type="number" id="f_def" onchange="updateField('def', Number(this.value))"></div>
+          <div class="field"><label>Bloqueio (RD)</label><input type="number" id="f_block" onchange="updateField('block', Number(this.value))"></div>
+          <div class="field"><label>Esquiva</label><input type="number" id="f_dodge" onchange="updateField('dodge', Number(this.value))"></div>
+          <div class="field"><label>Deslocamento</label><input type="text" id="f_move" onchange="updateField('move', this.value)"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('skills', this)">Perícias</button>
+      <button class="tab-btn" onclick="switchTab('combat', this)">Combate & Ataques</button>
+      <button class="tab-btn" onclick="switchTab('rituals', this)">Rituais</button>
+      <button class="tab-btn" onclick="switchTab('powers', this)">Habilidades & Poderes</button>
+      <button class="tab-btn" onclick="switchTab('inventory', this)">Inventário & Notas</button>
+      <button class="tab-btn" onclick="switchTab('gm', this)" style="margin-left:auto; border-color:#7f
