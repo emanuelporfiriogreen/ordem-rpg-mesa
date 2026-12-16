@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="google" content="notranslate">
-<title>O.R.D.E.M. // Terminal de Operações v0.6</title>
+<title>O.R.D.E.M. // Terminal de Operações v0.7</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
@@ -815,7 +815,7 @@
   <!-- TELA 1: ENTRAR OU CRIAR MESA -->
   <section class="gate-screen" id="gateScreen">
     <div class="gate-card">
-      <div class="gate-badge">● ORDEM PARANORMAL // VERSÃO 0.6</div>
+      <div class="gate-badge">● ORDEM PARANORMAL // VERSÃO 0.7</div>
       <div class="gate-heading">
         <h1 class="display" id="gateTitle">Entrar na Mesa</h1>
         <p id="gateSubtitle">Digite o ID e a senha de uma mesa já existente para escolher seu papel e agente.</p>
@@ -913,7 +913,7 @@
             <small style="display:block; font-size:0.6rem; text-transform:uppercase; letter-spacing:0.06em; color:var(--ink-dim);">Criador</small>
             <strong>Emanuel Porfirio</strong>
           </div>
-          <span class="version-tag mono">Versão 0.6</span>
+          <span class="version-tag mono">Versão 0.7</span>
         </div>
       </div>
     </aside>
@@ -1234,7 +1234,6 @@
     { name: "Tecnologia", attr: "INT" }, { name: "Vontade", attr: "PRE" }
   ];
 
-  // Catálogo base de armas do Ordem Paranormal RPG (dano, margem de ameaça, multiplicador e tipo)
   const WEAPON_CATALOG = [
     { name: "Faca", formula: "1d4", critRange: 19, critMult: 2, type: "Corte" },
     { name: "Martelo", formula: "1d6", critRange: 20, critMult: 2, type: "Impacto" },
@@ -1296,7 +1295,7 @@
     const app = initializeApp(firebaseConfig);
     db = getFirestore(app);
   } catch (e) {
-    console.error(e);
+    console.error("Erro ao iniciar Firebase:", e);
   }
 
   function isGM() { return userRole === "gm"; }
@@ -1305,19 +1304,21 @@
     const dot = document.getElementById("statusDot");
     const text = document.getElementById("statusText");
     const pill = document.getElementById("statusPill");
-    dot.className = "dot" + (state === "online" ? " online" : state === "error" ? " error" : "");
-    text.textContent = label;
-    pill.title = label;
+    if (dot) dot.className = "dot" + (state === "online" ? " online" : state === "error" ? " error" : "");
+    if (text) text.textContent = label;
+    if (pill) pill.title = label;
   }
 
   function showAlert(msg) {
     const el = document.getElementById("gateAlert");
+    if (!el) return;
     el.className = "gate-alert err";
     el.textContent = msg;
   }
 
   function clearAlert() {
     const el = document.getElementById("gateAlert");
+    if (!el) return;
     el.className = "gate-alert";
     el.textContent = "";
   }
@@ -1346,9 +1347,12 @@
   }
 
   async function hashPassword(pass) {
-    const data = new TextEncoder().encode(pass);
-    const digest = await crypto.subtle.digest("SHA-256", data);
-    return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, "0")).join("");
+    if (window.crypto && window.crypto.subtle) {
+      const data = new TextEncoder().encode(pass);
+      const digest = await crypto.subtle.digest("SHA-256", data);
+      return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+    return "plain_" + btoa(unescape(encodeURIComponent(pass)));
   }
 
   function defaultAgent(name = "Agente 01") {
@@ -1394,7 +1398,7 @@
   }
 
   function clearSubs() {
-    unsubs.forEach(fn => { try { fn(); } catch (_) {} });
+    unsubs.forEach(fn => { try { if (typeof fn === "function") fn(); } catch (_) {} });
     unsubs = [];
   }
 
@@ -1453,7 +1457,7 @@
   }
 
   window.submitGate = async (ev) => {
-    ev.preventDefault();
+    if (ev && ev.preventDefault) ev.preventDefault();
     if (!db) return showAlert("Falha ao inicializar o Firestore.");
 
     const cleanId = sanitizeId(document.getElementById("gateRoomId").value);
@@ -1488,7 +1492,7 @@
           showAlert("Mesa não encontrada. Confira o ID ou clique em 'Criar Mesa'.");
           return;
         }
-        const storedHash = metaSnap.data().passHash;
+        const storedHash = metaSnap.data()?.passHash;
         if (storedHash && storedHash !== pHash) {
           showAlert("Senha incorreta para esta mesa.");
           return;
@@ -1496,7 +1500,7 @@
         showRoleScreen(cleanId, pHash);
       }
     } catch (err) {
-      showAlert("Erro de conexão: " + (err.code || err.message));
+      showAlert("Erro ao acessar o Firestore: " + (err?.code || err?.message || "verifique as regras de segurança da mesa."));
     } finally {
       btn.disabled = false;
     }
@@ -1523,68 +1527,75 @@
     clearSubs();
     setStatus("connecting", "Conectando");
 
-    const unsubAgents = onSnapshot(collection(db, "mesas", roomId, "agentes"), async (snap) => {
-      setStatus("online", "Online");
-      const list = [];
-      snap.forEach(d => list.push(d.data()));
-      list.sort((a, b) => (a.name || "").localeCompare(b.name || ""));
+    try {
+      const unsubAgents = onSnapshot(collection(db, "mesas", roomId, "agentes"), async (snap) => {
+        setStatus("online", "Online");
+        const list = [];
+        snap.forEach(d => list.push(d.data()));
+        list.sort((a, b) => (a.name || "").localeCompare(b.name || ""));
 
-      if (list.length === 0) {
-        const first = defaultAgent("Agente 01");
-        agents = [first];
-        activeId = first.id;
-        localStorage.setItem("ordem_active_agent", activeId);
-        renderAll();
-        await saveAgentToCloud(first);
-        return;
-      }
-
-      agents = list;
-      if (!activeId || !agents.find(a => a.id === activeId)) {
-        activeId = agents[0].id;
-        localStorage.setItem("ordem_active_agent", activeId);
-      }
-      renderAll();
-    }, (err) => {
-      setStatus("error", "Erro");
-      console.error(err);
-    });
-
-    if (isGM()) {
-      const unsubCombat = onSnapshot(doc(db, "mesas", roomId, "estado", "combate"), (snap) => {
-        combatants = snap.exists() ? (snap.data().list || []) : [];
-        renderGM();
-      }, (err) => console.error(err));
-      unsubs.push(unsubCombat);
-    }
-
-    const qRolls = query(collection(db, "mesas", roomId, "rolagens"), orderBy("ts", "desc"), limit(50));
-    const unsubRolls = onSnapshot(qRolls, (snap) => {
-      const log = document.getElementById("diceLog");
-      log.innerHTML = "";
-      const gm = isGM();
-      const myAgentId = activeId;
-
-      snap.forEach(d => {
-        const r = d.data();
-        if (!gm) {
-          const isMine = r.role === "player" && (r.agentId === myAgentId || (!r.agentId && activeAgent() && r.author === activeAgent().name));
-          if (!isMine) return;
+        if (list.length === 0) {
+          const first = defaultAgent("Agente 01");
+          agents = [first];
+          activeId = first.id;
+          localStorage.setItem("ordem_active_agent", activeId);
+          renderAll();
+          await saveAgentToCloud(first);
+          return;
         }
 
-        const card = document.createElement("div");
-        card.className = "log-card" + (r.crit ? " crit" : "") + (r.fumble ? " fumble" : "");
-        card.innerHTML = `
-          <div class="log-meta"><span>${r.author}</span><span class="mono">${r.time || ""}</span></div>
-          <div class="log-action">${r.label}</div>
-          <div class="log-value mono">${r.total}</div>
-          <div class="log-formula mono">${r.detail}</div>
-        `;
-        log.appendChild(card);
+        agents = list;
+        if (!activeId || !agents.find(a => a.id === activeId)) {
+          activeId = agents[0].id;
+          localStorage.setItem("ordem_active_agent", activeId);
+        }
+        renderAll();
+      }, (err) => {
+        setStatus("error", "Erro");
+        console.error(err);
       });
-    }, (err) => console.error(err));
 
-    unsubs.push(unsubAgents, unsubRolls);
+      unsubs.push(unsubAgents);
+
+      if (isGM()) {
+        const unsubCombat = onSnapshot(doc(db, "mesas", roomId, "estado", "combate"), (snap) => {
+          combatants = snap.exists() ? (snap.data()?.list || []) : [];
+          renderGM();
+        }, (err) => console.error(err));
+        unsubs.push(unsubCombat);
+      }
+
+      const qRolls = query(collection(db, "mesas", roomId, "rolagens"), orderBy("ts", "desc"), limit(50));
+      const unsubRolls = onSnapshot(qRolls, (snap) => {
+        const log = document.getElementById("diceLog");
+        if (!log) return;
+        log.innerHTML = "";
+        const gm = isGM();
+        const myAgentId = activeId;
+
+        snap.forEach(d => {
+          const r = d.data() || {};
+          if (!gm) {
+            const isMine = r.role === "player" && (r.agentId === myAgentId || (!r.agentId && activeAgent() && r.author === activeAgent().name));
+            if (!isMine) return;
+          }
+
+          const card = document.createElement("div");
+          card.className = "log-card" + (r.crit ? " crit" : "") + (r.fumble ? " fumble" : "");
+          card.innerHTML = `
+            <div class="log-meta"><span>${r.author || "Agente"}</span><span class="mono">${r.time || ""}</span></div>
+            <div class="log-action">${r.label || "Rolagem"}</div>
+            <div class="log-value mono">${r.total ?? 0}</div>
+            <div class="log-formula mono">${r.detail || ""}</div>
+          `;
+          log.appendChild(card);
+        });
+      }, (err) => console.error(err));
+
+      unsubs.push(unsubRolls);
+    } catch (e) {
+      setStatus("error", "Erro de conexão");
+    }
   }
 
   function initWeaponCatalogSelect() {
@@ -1676,4 +1687,422 @@
     await publishRoll(
       `${label}${critTag}`,
       sum,
-      `${effectiveFormula} → [${rolls.join(", ")}]${parsed.mod !== 0 ? ` ${parsed.mod >= 0 ? "+"
+      `${effectiveFormula} → [${rolls.join(", ")}]${parsed.mod !== 0 ? ` ${parsed.mod >= 0 ? "+" : ""}${parsed.mod}` : ""}${thresholdText}`,
+      Boolean(opts.isCrit),
+      false
+    );
+  };
+
+  window.rollSelectedDamage = async (isCrit = false) => {
+    const ag = activeAgent();
+    const idx = Number(document.getElementById("selectedDamageRoll").value);
+    const item = ag && ag.damages && ag.damages[idx];
+    const formula = document.getElementById("customDamageFormula").value.trim() || (item && item.formula) || "";
+    if (!formula) return alert("Cadastre ou digite uma fórmula de dano.");
+
+    const mult = Number(document.getElementById("damageMultInput").value) || (item && item.critMult) || 2;
+    const threatBonus = Number(document.getElementById("threatBonusInput").value) || 0;
+    const critRange = item ? (item.critRange || 20) : 20;
+    const label = item ? item.name : `Dano (${formula})`;
+
+    await rollDamage(formula, label, { isCrit, critMult: mult, critRange, threatBonus });
+  };
+
+  window.createAgent = async () => {
+    if (!isGM()) return alert("Apenas o Mestre pode criar novas fichas na mesa.");
+    const ag = defaultAgent("Agente " + (agents.length + 1));
+    agents.push(ag);
+    activeId = ag.id;
+    localStorage.setItem("ordem_active_agent", activeId);
+    renderAll();
+    await saveAgentToCloud(ag);
+  };
+
+  window.deleteAgent = async (id, e) => {
+    e.stopPropagation();
+    if (!isGM()) return alert("Apenas o Mestre pode excluir fichas.");
+    if (agents.length <= 1) return alert("Mantenha pelo menos uma ficha na mesa.");
+    if (!confirm("Remover esta ficha?")) return;
+    if (db && roomId) await deleteDoc(doc(db, "mesas", roomId, "agentes", id));
+  };
+
+  window.selectAgent = (id) => {
+    activeId = id;
+    localStorage.setItem("ordem_active_agent", id);
+    renderAll();
+    if (!isGM()) startListeners();
+  };
+
+  window.updateField = async (key, val) => { const ag = activeAgent(); if (!ag) return; ag[key] = val; renderAll(); await saveAgentToCloud(ag); };
+  window.updateAttr = async (attr, val) => { const ag = activeAgent(); if (!ag) return; ag.attrs[attr] = Math.max(0, Number(val) || 0); renderAll(); await saveAgentToCloud(ag); };
+  window.updateVital = async (key, val) => { const ag = activeAgent(); if (!ag) return; ag[key] = Number(val) || 0; renderAll(); await saveAgentToCloud(ag); };
+  window.modVital = async (type, delta) => { const ag = activeAgent(); if (!ag) return; ag[type + "Cur"] = Math.max(0, (Number(ag[type + "Cur"]) || 0) + delta); renderAll(); await saveAgentToCloud(ag); };
+  window.updateSkill = async (name, field, val) => { const ag = activeAgent(); if (!ag) return; ag.skills[name][field] = val; renderAll(); await saveAgentToCloud(ag); };
+  window.editList = async (listName, idx, field, val) => { const ag = activeAgent(); if (!ag) return; ag[listName][idx][field] = val; renderAll(); await saveAgentToCloud(ag); };
+  window.removeList = async (listName, idx) => { const ag = activeAgent(); if (!ag) return; ag[listName].splice(idx, 1); renderAll(); await saveAgentToCloud(ag); };
+
+  window.addDamageEntry = async () => {
+    const ag = activeAgent(); if (!ag) return;
+    ag.damages = ag.damages || [];
+    ag.damages.push({ name: "Novo Dano", formula: "1d8+2", critRange: 20, critMult: 2, type: "Impacto" });
+    renderAll(); await saveAgentToCloud(ag);
+  };
+
+  window.addRitual = async () => {
+    const ag = activeAgent(); if (!ag) return;
+    ag.rituals.push({ name: "Novo Ritual", element: "Sangue", circle: "1º", cost: "1 PE", exec: "Padrão", range: "Curto", damage: "2d6", desc: "" });
+    renderAll(); await saveAgentToCloud(ag);
+  };
+
+  window.addPower = async () => { const ag = activeAgent(); if (!ag) return; ag.powers.push({ name: "Nova Habilidade", source: "Classe", desc: "" }); renderAll(); await saveAgentToCloud(ag); };
+  window.addItem = async () => { const ag = activeAgent(); if (!ag) return; ag.inventory.push({ name: "Novo Item", cat: "I", spaces: 1, desc: "" }); renderAll(); await saveAgentToCloud(ag); };
+
+  window.addCombatant = async () => { if (!isGM()) return; combatants.push({ name: "Ameaça", init: 10, pvCur: 40, pvMax: 40, def: 15, notes: "" }); renderGM(); await saveCombatantsToCloud(); };
+  window.editCombatant = async (idx, field, val) => { if (!isGM()) return; combatants[idx][field] = val; await saveCombatantsToCloud(); };
+  window.removeCombatant = async (idx) => { if (!isGM()) return; combatants.splice(idx, 1); renderGM(); await saveCombatantsToCloud(); };
+  window.sortInitiative = async () => { if (!isGM()) return; combatants.sort((a, b) => (Number(b.init) || 0) - (Number(a.init) || 0)); renderGM(); await saveCombatantsToCloud(); };
+
+  async function publishRoll(label, total, detail, crit = false, fumble = false) {
+    const ag = activeAgent();
+    const entry = {
+      author: isGM() ? `Mestre (${ag ? ag.name : "Mesa"})` : (ag ? ag.name : "Jogador"),
+      agentId: ag ? ag.id : null,
+      role: userRole || "player",
+      label, total, detail, crit, fumble,
+      time: new Date().toTimeString().slice(0, 5),
+      ts: Date.now()
+    };
+    if (db && roomId) {
+      try {
+        await addDoc(collection(db, "mesas", roomId, "rolagens"), entry);
+        setStatus("online", "Sincronizado");
+      } catch (e) {
+        setStatus("error", "Erro na rolagem");
+      }
+    }
+  }
+
+  window.rollAttribute = async (attr) => {
+    const ag = activeAgent() || { attrs: { AGI: 1, FOR: 1, INT: 1, PRE: 1, VIG: 1 }, name: "Agente" };
+    const count = Number(ag.attrs[attr]) || 0;
+    const diceCount = count === 0 ? 2 : count;
+    const rolls = Array.from({ length: diceCount }, () => Math.floor(Math.random() * 20) + 1);
+    const chosen = count === 0 ? Math.min(...rolls) : Math.max(...rolls);
+    await publishRoll(`Atributo ${attr}`, chosen, `[${rolls.join(", ")}]`, chosen === 20, chosen === 1);
+  };
+
+  window.rollSkill = async (skillName, extraBonus = 0, customLabel = null) => {
+    const ag = activeAgent() || { attrs: { AGI: 1, FOR: 1, INT: 1, PRE: 1, VIG: 1 }, skills: {}, name: "Agente" };
+    const sk = ag.skills[skillName] || { attr: "AGI", train: 0, bonus: 0 };
+    const count = Number(ag.attrs[sk.attr]) || 0;
+    const diceCount = count === 0 ? 2 : count;
+    const rolls = Array.from({ length: diceCount }, () => Math.floor(Math.random() * 20) + 1);
+    const chosen = count === 0 ? Math.min(...rolls) : Math.max(...rolls);
+    const mod = (Number(sk.train) || 0) + (Number(sk.bonus) || 0) + (Number(extraBonus) || 0);
+    await publishRoll(customLabel || `${skillName} (${sk.attr})`, chosen + mod, `[${rolls.join(", ")}] → ${chosen} + ${mod}`, chosen === 20, chosen === 1);
+  };
+
+  window.rollSelectedSkill = async () => {
+    const skillName = document.getElementById("selectedSkillRoll").value;
+    const extra = Number(document.getElementById("extraSkillBonus").value) || 0;
+    if (!skillName) return;
+    await rollSkill(skillName, extra, extra ? `${skillName} (${extra >= 0 ? "+" + extra : extra})` : null);
+  };
+
+  window.rollSelectedRitualSkill = async () => {
+    const ag = activeAgent();
+    const idx = Number(document.getElementById("selectedRitualRoll").value);
+    const rit = ag && ag.rituals && ag.rituals[idx];
+    await rollSkill("Ocultismo", 0, rit ? `Ocultismo — ${rit.name}` : "Ocultismo");
+  };
+
+  window.rollSelectedRitualDamage = async () => {
+    const ag = activeAgent();
+    const idx = Number(document.getElementById("selectedRitualRoll").value);
+    const rit = ag && ag.rituals && ag.rituals[idx];
+    const formula = document.getElementById("ritualDamageFormula").value.trim() || (rit && rit.damage) || "";
+    if (!formula) return alert("Informe uma fórmula de dano (ex: 3d6).");
+    await rollDamage(formula, rit ? `Ritual: ${rit.name}` : `Dano Ritual (${formula})`);
+  };
+
+  window.rollCustom = async (qtd, faces) => {
+    const rolls = Array.from({ length: qtd }, () => Math.floor(Math.random() * faces) + 1);
+    const sum = rolls.reduce((a, b) => a + b, 0);
+    await publishRoll(`${qtd}d${faces}`, sum, `[${rolls.join(", ")}]`, faces === 20 && sum === 20, faces === 20 && sum === 1);
+  };
+
+  window.promptFormula = () => { const f = prompt("Fórmula (ex: 3d6+4):", "2d6+2"); if (f) rollDamage(f, `Fórmula (${f})`); };
+  window.clearLog = async () => { if (!isGM()) return; if (!confirm("Limpar rolagens da mesa?")) return; if (!db || !roomId) return; const snap = await getDocs(collection(db, "mesas", roomId, "rolagens")); snap.forEach(d => deleteDoc(d.ref)); };
+
+  function syncSelectors(ag) {
+    const skillSel = document.getElementById("selectedSkillRoll");
+    const prevSkill = skillSel.value;
+    skillSel.innerHTML = SKILL_DEFS.map(s => `<option value="${s.name}">${s.name} (${s.attr})</option>`).join("");
+    if (prevSkill && SKILL_DEFS.some(s => s.name === prevSkill)) skillSel.value = prevSkill;
+
+    const dmgSel = document.getElementById("selectedDamageRoll");
+    const prevDmg = dmgSel.value;
+    const damages = (ag && ag.damages) || [];
+    dmgSel.innerHTML = damages.length
+      ? damages.map((d, i) => `<option value="${i}">${d.name} (${d.formula} • ${d.critRange || 20}/x${d.critMult || 2})</option>`).join("")
+      : `<option value="">Sem arma/dano cadastrado</option>`;
+    if (prevDmg !== "" && damages[Number(prevDmg)]) dmgSel.value = prevDmg;
+
+    const ritSel = document.getElementById("selectedRitualRoll");
+    const prevRit = ritSel.value;
+    const rituals = (ag && ag.rituals) || [];
+    ritSel.innerHTML = rituals.length
+      ? rituals.map((r, i) => `<option value="${i}">${r.name} (${r.element})</option>`).join("")
+      : `<option value="">Sem ritual cadastrado</option>`;
+    if (prevRit !== "" && rituals[Number(prevRit)]) ritSel.value = prevRit;
+  }
+
+  function renderAll() {
+    const ag = activeAgent();
+    if (!ag) return;
+    const gm = isGM();
+
+    const list = document.getElementById("agentList");
+    list.innerHTML = "";
+    agents.forEach(a => {
+      const div = document.createElement("div");
+      div.className = "agent-card" + (a.id === ag.id ? " active" : "");
+      div.onclick = () => selectAgent(a.id);
+      const delBtn = gm
+        ? `<button type="button" class="btn-ghost-danger mono" onclick="deleteAgent('${a.id}', event)">✕</button>`
+        : "";
+      div.innerHTML = `
+        <div>
+          <strong>${a.name || "Sem Nome"}</strong>
+          <small>${a.class} • NEX ${a.nex}%</small>
+        </div>
+        ${delBtn}
+      `;
+      list.appendChild(div);
+    });
+
+    ["name", "player", "origin", "class", "trail", "nex", "rank", "peTurn", "def", "block", "dodge", "move", "notes"].forEach(k => {
+      const el = document.getElementById("f_" + k);
+      if (el && document.activeElement !== el) el.value = ag[k] ?? "";
+    });
+
+    ["AGI", "FOR", "INT", "PRE", "VIG"].forEach(a => {
+      const el = document.getElementById("attr_" + a);
+      if (el && document.activeElement !== el) el.value = ag.attrs[a] ?? 1;
+    });
+
+    ["pv", "pe", "san"].forEach(t => {
+      const cur = ag[t + "Cur"] ?? 0;
+      const max = Math.max(1, ag[t + "Max"] ?? 1);
+      const elCur = document.getElementById("v_" + t + "Cur");
+      const elMax = document.getElementById("v_" + t + "Max");
+      if (document.activeElement !== elCur) elCur.value = cur;
+      if (document.activeElement !== elMax) elMax.value = ag[t + "Max"] ?? 1;
+      document.getElementById("bar_" + t).style.width = Math.min(100, Math.max(0, (cur / max) * 100)) + "%";
+      document.getElementById("badge_" + t).style.display = cur <= Math.floor(max / 2) ? "inline-block" : "none";
+    });
+
+    const sc = document.getElementById("skillsContainer");
+    sc.innerHTML = "";
+    SKILL_DEFS.forEach(def => {
+      const sk = (ag.skills && ag.skills[def.name]) || { attr: def.attr, train: 0, bonus: 0 };
+      const total = Number(sk.train) + Number(sk.bonus);
+      const row = document.createElement("div");
+      row.className = "skill-item";
+      row.innerHTML = `
+        <span class="skill-trigger" onclick="rollSkill('${def.name}')">${def.name}</span>
+        <select onchange="updateSkill('${def.name}', 'attr', this.value)">${["AGI","FOR","INT","PRE","VIG"].map(a => `<option value="${a}" ${sk.attr===a?"selected":""}>${a}</option>`).join("")}</select>
+        <select onchange="updateSkill('${def.name}', 'train', Number(this.value))">
+          <option value="0" ${sk.train===0?"selected":""}>Destreinado</option>
+          <option value="5" ${sk.train===5?"selected":""}>Treinado +5</option>
+          <option value="10" ${sk.train===10?"selected":""}>Veterano +10</option>
+          <option value="15" ${sk.train===15?"selected":""}>Expert +15</option>
+        </select>
+        <input type="number" class="mono" value="${sk.bonus}" onchange="updateSkill('${def.name}', 'bonus', Number(this.value))">
+        <span class="skill-mod mono">${total >= 0 ? "+" + total : total}</span>
+      `;
+      sc.appendChild(row);
+    });
+
+    const dc = document.getElementById("damageContainer");
+    dc.innerHTML = "";
+    const threatBonus = Number(document.getElementById("threatBonusInput")?.value || 0);
+    (ag.damages || []).forEach((d, i) => {
+      const cRange = effectiveCritThreshold(d.critRange || 20, threatBonus);
+      const cMult = d.critMult || 2;
+      const card = document.createElement("div");
+      card.className = "entry-card";
+      card.innerHTML = `
+        <div class="entry-row">
+          <input style="flex:2; min-width:140px; font-weight:600;" value="${d.name}" placeholder="Nome" onchange="editList('damages',${i},'name',this.value)">
+          <input class="mono" style="width:95px;" value="${d.formula}" placeholder="2d8+2" onchange="editList('damages',${i},'formula',this.value)">
+          <input type="number" class="mono" style="width:62px;" min="1" max="20" title="Margem base" value="${d.critRange || 20}" onchange="editList('damages',${i},'critRange',Number(this.value))">
+          <select class="mono" style="width:62px;" title="Multiplicador crítico" onchange="editList('damages',${i},'critMult',Number(this.value))">
+            <option value="2" ${cMult===2?"selected":""}>x2</option>
+            <option value="3" ${cMult===3?"selected":""}>x3</option>
+            <option value="4" ${cMult===4?"selected":""}>x4</option>
+          </select>
+          <span class="crit-pill mono">Margem ${cRange}</span>
+          <button type="button" class="btn btn-sm btn-crimson" onclick="rollDamage('${d.formula}', '${d.name}', { isCrit: false, critMult: ${cMult}, critRange: ${d.critRange || 20}, threatBonus: ${threatBonus} })">Dano</button>
+          <button type="button" class="btn btn-sm" onclick="rollDamage('${d.formula}', '${d.name}', { isCrit: true, critMult: ${cMult}, critRange: ${d.critRange || 20}, threatBonus: ${threatBonus} })">Crítico</button>
+          <button type="button" class="btn-ghost-danger mono" onclick="removeList('damages',${i})">✕</button>
+        </div>
+      `;
+      dc.appendChild(card);
+    });
+
+    const rc = document.getElementById("ritualsContainer");
+    rc.innerHTML = "";
+    const colors = { Sangue: "var(--sangue)", Morte: "var(--morte)", Energia: "var(--energia)", Conhecimento: "var(--conhecimento)", Medo: "var(--medo)" };
+    (ag.rituals || []).forEach((r, i) => {
+      const card = document.createElement("div");
+      card.className = "entry-card";
+      card.style.borderLeft = "3px solid " + (colors[r.element] || "var(--line)");
+      card.innerHTML = `
+        <div class="entry-row">
+          <input style="flex:2; font-weight:600;" value="${r.name}" onchange="editList('rituals',${i},'name',this.value)">
+          <select onchange="editList('rituals',${i},'element',this.value)">${["Sangue","Morte","Energia","Conhecimento","Medo"].map(el => `<option value="${el}" ${r.element===el?'selected':''}>${el}</option>`).join("")}</select>
+          <input class="mono" style="width:56px;" value="${r.circle}" onchange="editList('rituals',${i},'circle',this.value)">
+          <input class="mono" style="width:70px;" value="${r.cost}" onchange="editList('rituals',${i},'cost',this.value)">
+          <input class="mono" style="width:85px;" value="${r.damage || ""}" placeholder="3d6" onchange="editList('rituals',${i},'damage',this.value)">
+          <button type="button" class="btn btn-sm" onclick="rollSkill('Ocultismo', 0, 'Ocultismo — ${r.name}')">Teste</button>
+          <button type="button" class="btn-ghost-danger mono" onclick="removeList('rituals',${i})">✕</button>
+        </div>
+        <textarea rows="2" onchange="editList('rituals',${i},'desc',this.value)">${r.desc || ""}</textarea>
+      `;
+      rc.appendChild(card);
+    });
+
+    const pc = document.getElementById("powersContainer");
+    pc.innerHTML = "";
+    (ag.powers || []).forEach((p, i) => {
+      const card = document.createElement("div");
+      card.className = "entry-card";
+      card.innerHTML = `
+        <div class="entry-row">
+          <input style="flex:2; font-weight:600;" value="${p.name}" onchange="editList('powers',${i},'name',this.value)">
+          <input style="flex:1;" value="${p.source}" onchange="editList('powers',${i},'source',this.value)">
+          <button type="button" class="btn-ghost-danger mono" onclick="removeList('powers',${i})">✕</button>
+        </div>
+        <textarea rows="2" onchange="editList('powers',${i},'desc',this.value)">${p.desc || ""}</textarea>
+      `;
+      pc.appendChild(card);
+    });
+
+    const ic = document.getElementById("inventoryContainer");
+    ic.innerHTML = "";
+    let usedSpaces = 0;
+    (ag.inventory || []).forEach((it, i) => {
+      usedSpaces += Number(it.spaces) || 0;
+      const card = document.createElement("div");
+      card.className = "entry-card";
+      card.innerHTML = `
+        <div class="entry-row">
+          <input style="flex:2; font-weight:600;" value="${it.name}" onchange="editList('inventory',${i},'name',this.value)">
+          <input class="mono" style="width:65px;" value="${it.cat}" onchange="editList('inventory',${i},'cat',this.value)">
+          <input type="number" class="mono" style="width:72px;" step="0.5" value="${it.spaces}" onchange="editList('inventory',${i},'spaces',Number(this.value))">
+          <input style="flex:2;" value="${it.desc || ""}" placeholder="Detalhes" onchange="editList('inventory',${i},'desc',this.value)">
+          <button type="button" class="btn-ghost-danger mono" onclick="removeList('inventory',${i})">✕</button>
+        </div>
+      `;
+      ic.appendChild(card);
+    });
+
+    document.getElementById("loadSummary").textContent = `${usedSpaces} / ${Math.max(2, (Number(ag.attrs.FOR) || 0) * 5)}`;
+    syncSelectors(ag);
+  }
+
+  function renderGM() {
+    if (!isGM()) return;
+    const gc = document.getElementById("gmContainer");
+    gc.innerHTML = "";
+    combatants.forEach((c, i) => {
+      const card = document.createElement("div");
+      card.className = "entry-card";
+      card.innerHTML = `
+        <div class="entry-row">
+          <input type="number" class="mono" style="width:64px; text-align:center; font-weight:700;" value="${c.init}" onchange="editCombatant(${i},'init',Number(this.value))">
+          <input style="flex:2; font-weight:600;" value="${c.name}" onchange="editCombatant(${i},'name',this.value)">
+          <span class="panel-hint mono">PV</span>
+          <input type="number" class="mono" style="width:66px;" value="${c.pvCur}" onchange="editCombatant(${i},'pvCur',Number(this.value))">
+          <span class="panel-hint mono">/</span>
+          <input type="number" class="mono" style="width:66px;" value="${c.pvMax}" onchange="editCombatant(${i},'pvMax',Number(this.value))">
+          <span class="panel-hint mono">DEF</span>
+          <input type="number" class="mono" style="width:58px;" value="${c.def}" onchange="editCombatant(${i},'def',Number(this.value))">
+          <input style="flex:2;" value="${c.notes || ""}" placeholder="Observações" onchange="editCombatant(${i},'notes',this.value)">
+          <button type="button" class="btn-ghost-danger mono" onclick="removeCombatant(${i})">✕</button>
+        </div>
+      `;
+      gc.appendChild(card);
+    });
+  }
+
+  window.switchTab = (tabId, btn) => {
+    if (tabId === "gm" && !isGM()) return;
+    document.querySelectorAll(".tab-trigger").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
+    if (btn) btn.classList.add("active");
+    const pane = document.getElementById("tab_" + tabId);
+    if (pane) pane.classList.add("active");
+  };
+
+  window.exportBackup = () => {
+    if (!isGM()) return;
+    const blob = new Blob([JSON.stringify({ roomId, agents, combatants }, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `ordem_mesa_${roomId}_v0.7_backup.json`;
+    a.click();
+  };
+
+  window.importBackup = (ev) => {
+    if (!isGM()) return;
+    const file = ev.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+      try {
+        const data = JSON.parse(e.target.result);
+        if (Array.isArray(data.agents)) {
+          for (const ag of data.agents) await saveAgentToCloud(ag);
+        }
+        if (Array.isArray(data.combatants)) {
+          combatants = data.combatants;
+          await saveCombatantsToCloud();
+        }
+        alert("Backup restaurado com sucesso.");
+      } catch (_) {
+        alert("Arquivo de backup inválido.");
+      }
+    };
+    reader.readAsText(file);
+  };
+
+  async function autoResume() {
+    const savedId = localStorage.getItem("ordem_room_id");
+    const savedHash = localStorage.getItem("ordem_room_pass_hash");
+    const savedRole = localStorage.getItem("ordem_user_role");
+    if (!savedId || !savedHash || !db) return;
+
+    try {
+      const metaSnap = await getDoc(doc(db, "mesas", savedId, "meta", "acesso"));
+      if (metaSnap.exists() && metaSnap.data()?.passHash === savedHash) {
+        roomId = savedId;
+        if (savedRole === "gm" || savedRole === "player") {
+          userRole = savedRole;
+          openWorkspace();
+        } else {
+          showRoleScreen(savedId, savedHash);
+        }
+      } else {
+        localStorage.removeItem("ordem_room_id");
+        localStorage.removeItem("ordem_room_pass_hash");
+        localStorage.removeItem("ordem_user_role");
+      }
+    } catch (_) {}
+  }
+
+  autoResume();
+</script>
+</body>
+</html>
