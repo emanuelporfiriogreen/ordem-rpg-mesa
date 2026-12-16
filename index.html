@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="google" content="notranslate">
 <title>O.R.D.E.M. // Terminal Online da Mesa</title>
 <style>
   :root {
@@ -19,9 +20,10 @@
   ::-webkit-scrollbar-thumb { background: #333340; border-radius: 3px; }
   .sidebar { width: 250px; background: var(--bg-panel); border-right: 1px solid var(--border); display: flex; flex-direction: column; padding: 14px; gap: 12px; flex-shrink: 0; }
   .brand { font-size: 1.05rem; font-weight: 800; letter-spacing: 1.5px; color: var(--accent); border-bottom: 1px solid var(--border); padding-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
-  .conn-dot { width: 9px; height: 9px; border-radius: 50%; background: #eab308; display: inline-block; }
+  .conn-dot { width: 10px; height: 10px; border-radius: 50%; background: #eab308; display: inline-block; }
   .conn-dot.online { background: #22c55e; box-shadow: 0 0 8px #22c55e; }
-  .conn-dot.error { background: #ef4444; }
+  .conn-dot.error { background: #ef4444; box-shadow: 0 0 8px #ef4444; }
+  .status-msg { font-size: 0.72rem; color: var(--text-muted); background: var(--bg-card); border: 1px solid var(--border); padding: 6px 8px; border-radius: 4px; line-height: 1.3; }
   .agent-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
   .agent-item { padding: 10px; border-radius: 6px; background: var(--bg-card); border: 1px solid var(--border); cursor: pointer; transition: 0.15s; display: flex; justify-content: space-between; align-items: center; }
   .agent-item:hover { border-color: #444455; }
@@ -94,6 +96,7 @@
       <span>O.R.D.E.M. // ONLINE</span>
       <span class="conn-dot" id="connDot" title="Conectando ao servidor..."></span>
     </div>
+    <div class="status-msg" id="statusMsg">Conectando ao Firebase Firestore...</div>
     <div style="font-size:0.72rem; color:var(--text-muted); display:flex; justify-content:space-between; align-items:center;">
       <span>Mesa: <strong id="roomLabel" style="color:#fff;">principal</strong></span>
       <button class="btn btn-sm" onclick="changeRoom()">Trocar Mesa</button>
@@ -252,4 +255,443 @@
       <button class="tab-btn" onclick="switchTab('rituals', this)">Rituais</button>
       <button class="tab-btn" onclick="switchTab('powers', this)">Habilidades & Poderes</button>
       <button class="tab-btn" onclick="switchTab('inventory', this)">Inventário & Notas</button>
-      <button class="tab-btn" onclick="switchTab('gm', this)" style="margin-left:auto; border-color:#7f
+      <button class="tab-btn" onclick="switchTab('gm', this)" style="margin-left:auto; border-color:#7f1d1d;">👁️ Escudo do Mestre (Iniciativa)</button>
+    </div>
+
+    <div class="tab-content active card" id="tab_skills">
+      <div class="card-title">Perícias do Agente <span>(Clique no nome para rolar o teste)</span></div>
+      <div class="skills-grid" id="skillsContainer"></div>
+    </div>
+
+    <div class="tab-content card" id="tab_combat">
+      <div class="card-title"><span>Armas & Ataques</span><button class="btn btn-sm btn-primary" onclick="addAttack()">+ Adicionar Ataque</button></div>
+      <div class="item-list" id="attacksContainer"></div>
+    </div>
+
+    <div class="tab-content card" id="tab_rituals">
+      <div class="card-title"><span>Grimório de Rituais</span><button class="btn btn-sm btn-primary" onclick="addRitual()">+ Adicionar Ritual</button></div>
+      <div class="item-list" id="ritualsContainer"></div>
+    </div>
+
+    <div class="tab-content card" id="tab_powers">
+      <div class="card-title"><span>Poderes de Classe, Origem & Paranormais</span><button class="btn btn-sm btn-primary" onclick="addPower()">+ Adicionar Habilidade</button></div>
+      <div class="item-list" id="powersContainer"></div>
+    </div>
+
+    <div class="tab-content card" id="tab_inventory">
+      <div class="card-title"><span>Equipamentos (<span id="loadSummary">0 / 5</span> espaços)</span><button class="btn btn-sm btn-primary" onclick="addItem()">+ Adicionar Item</button></div>
+      <div class="item-list" id="inventoryContainer"></div>
+      <div class="field" style="margin-top:16px;"><label>Anotações Gerais, Pistas & Histórico</label><textarea id="f_notes" rows="6" onchange="updateField('notes', this.value)"></textarea></div>
+    </div>
+
+    <div class="tab-content card" id="tab_gm">
+      <div class="card-title">
+        <span>Rastreador de Combate & Ameaças (Sincronizado na Mesa)</span>
+        <div style="display:flex; gap:6px;">
+          <button class="btn btn-sm" onclick="sortInitiative()">Ordenar Iniciativa</button>
+          <button class="btn btn-sm btn-primary" onclick="addCombatant()">+ Adicionar Combatente / Monstro</button>
+        </div>
+      </div>
+      <div class="item-list" id="gmContainer"></div>
+    </div>
+  </main>
+
+  <aside class="dice-panel">
+    <div class="card-title" style="margin-bottom:4px;"><span>Rolagens da Mesa (Ao Vivo)</span><button class="btn btn-sm" onclick="clearLog()">Limpar</button></div>
+    <div class="quick-dice">
+      <button class="btn btn-sm" onclick="rollCustom(1, 20)">d20</button>
+      <button class="btn btn-sm" onclick="rollCustom(1, 12)">d12</button>
+      <button class="btn btn-sm" onclick="rollCustom(1, 10)">d10</button>
+      <button class="btn btn-sm" onclick="rollCustom(1, 8)">d8</button>
+      <button class="btn btn-sm" onclick="rollCustom(1, 6)">d6</button>
+      <button class="btn btn-sm" onclick="rollCustom(1, 4)">d4</button>
+      <button class="btn btn-sm" onclick="rollCustom(1, 100)">d100</button>
+      <button class="btn btn-sm" onclick="promptFormula()">Fórmula</button>
+    </div>
+    <div class="dice-log" id="diceLog"></div>
+  </aside>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getFirestore, doc, collection, onSnapshot, setDoc, deleteDoc, addDoc, getDocs, query, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDTz1zlEkmChRJjYWo_Evy9TWLJPEviNx0",
+    authDomain: "ordem-rpg-mesa-20165.firebaseapp.com",
+    projectId: "ordem-rpg-mesa-20165",
+    storageBucket: "ordem-rpg-mesa-20165.firebasestorage.app",
+    messagingSenderId: "841807231156",
+    appId: "1:841807231156:web:89857cb14c9a6a85d4ffe1",
+    measurementId: "G-WNVQWZ0G8G"
+  };
+
+  const SKILL_DEFS = [
+    { name: "Acrobacia", attr: "AGI" }, { name: "Adestramento", attr: "PRE" },
+    { name: "Artes", attr: "PRE" }, { name: "Atletismo", attr: "FOR" },
+    { name: "Atualidades", attr: "INT" }, { name: "Ciências", attr: "INT" },
+    { name: "Crime", attr: "AGI" }, { name: "Diplomacia", attr: "PRE" },
+    { name: "Enganação", attr: "PRE" }, { name: "Fortitude", attr: "VIG" },
+    { name: "Furtividade", attr: "AGI" }, { name: "Iniciativa", attr: "AGI" },
+    { name: "Intimidação", attr: "PRE" }, { name: "Intuição", attr: "PRE" },
+    { name: "Investigação", attr: "INT" }, { name: "Luta", attr: "FOR" },
+    { name: "Medicina", attr: "INT" }, { name: "Ocultismo", attr: "INT" },
+    { name: "Percepção", attr: "PRE" }, { name: "Pilotagem", attr: "AGI" },
+    { name: "Pontaria", attr: "AGI" }, { name: "Profissão", attr: "INT" },
+    { name: "Reflexos", attr: "AGI" }, { name: "Religião", attr: "PRE" },
+    { name: "Sobrevivência", attr: "INT" }, { name: "Tática", attr: "INT" },
+    { name: "Tecnologia", attr: "INT" }, { name: "Vontade", attr: "PRE" }
+  ];
+
+  let roomId = localStorage.getItem("ordem_room") || "principal";
+  let agents = [];
+  let activeId = localStorage.getItem("ordem_active_agent") || null;
+  let combatants = [];
+  let db = null;
+
+  document.getElementById("roomLabel").textContent = roomId;
+
+  function setConnStatus(mode, text) {
+    const dot = document.getElementById("connDot");
+    const msg = document.getElementById("statusMsg");
+    dot.className = "conn-dot" + (mode === "online" ? " online" : mode === "error" ? " error" : "");
+    dot.title = text;
+    if (msg) msg.textContent = text;
+  }
+
+  function defaultAgent(name = "Agente 01") {
+    const skills = {};
+    SKILL_DEFS.forEach(s => { skills[s.name] = { attr: s.attr, train: 0, bonus: 0 }; });
+    return {
+      id: "ag_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+      name, player: "", origin: "", class: "Combatente", trail: "", nex: 5, rank: "Recruta",
+      attrs: { AGI: 1, FOR: 1, INT: 1, PRE: 1, VIG: 1 },
+      peTurn: 1, pvCur: 20, pvMax: 20, peCur: 2, peMax: 2, sanCur: 12, sanMax: 12,
+      def: 11, block: 0, dodge: 11, move: "9m",
+      skills, attacks: [], rituals: [], powers: [], inventory: [], notes: ""
+    };
+  }
+
+  function activeAgent() {
+    return agents.find(a => a.id === activeId) || agents[0];
+  }
+
+  async function saveAgentToCloud(ag) {
+    if (!ag || !db) return;
+    try {
+      await setDoc(doc(db, "mesas", roomId, "agentes", ag.id), ag);
+      setConnStatus("online", "Sincronizado com o Firestore");
+    } catch (e) {
+      setConnStatus("error", "Erro ao salvar: " + e.message);
+    }
+  }
+
+  async function saveCombatantsToCloud() {
+    if (!db) return;
+    try {
+      await setDoc(doc(db, "mesas", roomId, "estado", "combate"), { list: combatants });
+      setConnStatus("online", "Sincronizado com o Firestore");
+    } catch (e) {
+      setConnStatus("error", "Erro no combate: " + e.message);
+    }
+  }
+
+  function initRealtime() {
+    try {
+      const app = initializeApp(firebaseConfig);
+      db = getFirestore(app);
+    } catch (e) {
+      setConnStatus("error", "Falha ao iniciar Firebase: " + e.message);
+      return;
+    }
+
+    onSnapshot(collection(db, "mesas", roomId, "agentes"), async (snap) => {
+      setConnStatus("online", "Conectado em tempo real");
+      const list = [];
+      snap.forEach(d => list.push(d.data()));
+      list.sort((a, b) => (a.name || "").localeCompare(b.name || ""));
+
+      if (list.length === 0) {
+        const first = defaultAgent("Agente 01");
+        agents = [first];
+        activeId = first.id;
+        localStorage.setItem("ordem_active_agent", activeId);
+        renderAll();
+        await saveAgentToCloud(first);
+        return;
+      }
+
+      agents = list;
+      if (!activeId || !agents.find(a => a.id === activeId)) {
+        activeId = agents[0].id;
+        localStorage.setItem("ordem_active_agent", activeId);
+      }
+      renderAll();
+    }, (err) => {
+      setConnStatus("error", "Erro Firestore: " + (err.code || err.message));
+      console.error(err);
+    });
+
+    onSnapshot(doc(db, "mesas", roomId, "estado", "combate"), (snap) => {
+      combatants = snap.exists() ? (snap.data().list || []) : [];
+      renderGM();
+    }, (err) => {
+      console.error(err);
+    });
+
+    const qRolls = query(collection(db, "mesas", roomId, "rolagens"), orderBy("ts", "desc"), limit(30));
+    onSnapshot(qRolls, (snap) => {
+      const log = document.getElementById("diceLog");
+      log.innerHTML = "";
+      snap.forEach(d => {
+        const r = d.data();
+        const div = document.createElement("div");
+        div.className = "log-entry" + (r.crit ? " crit" : "") + (r.fumble ? " fumble" : "");
+        div.innerHTML = `
+          <div class="log-header"><span>${r.author}</span><span>${r.time || ""}</span></div>
+          <div style="font-weight:700; font-size:0.8rem;">${r.label}</div>
+          <div class="log-result">${r.total}</div>
+          <div class="log-detail">${r.detail}</div>
+        `;
+        log.appendChild(div);
+      });
+    }, (err) => {
+      console.error(err);
+    });
+  }
+
+  window.changeRoom = () => {
+    const r = prompt("Digite o código da mesa:", roomId);
+    if (r && r.trim()) { localStorage.setItem("ordem_room", r.trim().toLowerCase()); location.reload(); }
+  };
+
+  window.createAgent = async () => {
+    const ag = defaultAgent("Agente " + (agents.length + 1));
+    agents.push(ag);
+    activeId = ag.id;
+    localStorage.setItem("ordem_active_agent", activeId);
+    renderAll();
+    await saveAgentToCloud(ag);
+  };
+
+  window.deleteAgent = async (id, e) => {
+    e.stopPropagation();
+    if (agents.length <= 1) return alert("Mantenha pelo menos uma ficha ativa.");
+    if (!confirm("Excluir esta ficha permanentemente?")) return;
+    if (db) await deleteDoc(doc(db, "mesas", roomId, "agentes", id));
+  };
+
+  window.selectAgent = (id) => { activeId = id; localStorage.setItem("ordem_active_agent", id); renderAll(); };
+  window.updateField = async (key, val) => { const ag = activeAgent(); if (!ag) return; ag[key] = val; renderAll(); await saveAgentToCloud(ag); };
+  window.updateAttr = async (attr, val) => { const ag = activeAgent(); if (!ag) return; ag.attrs[attr] = Math.max(0, Number(val) || 0); renderAll(); await saveAgentToCloud(ag); };
+  window.updateVital = async (key, val) => { const ag = activeAgent(); if (!ag) return; ag[key] = Number(val) || 0; renderAll(); await saveAgentToCloud(ag); };
+  window.modVital = async (type, delta) => { const ag = activeAgent(); if (!ag) return; ag[type + "Cur"] = Math.max(0, (Number(ag[type + "Cur"]) || 0) + delta); renderAll(); await saveAgentToCloud(ag); };
+  window.updateSkill = async (name, field, val) => { const ag = activeAgent(); if (!ag) return; ag.skills[name][field] = val; renderAll(); await saveAgentToCloud(ag); };
+  window.editList = async (listName, idx, field, val) => { const ag = activeAgent(); if (!ag) return; ag[listName][idx][field] = val; await saveAgentToCloud(ag); };
+  window.removeList = async (listName, idx) => { const ag = activeAgent(); if (!ag) return; ag[listName].splice(idx, 1); renderAll(); await saveAgentToCloud(ag); };
+
+  window.addAttack = async () => { const ag = activeAgent(); if (!ag) return; ag.attacks.push({ name: "Nova Arma", skill: "Luta", bonus: 0, damage: "1d8+2", crit: "19/x2" }); renderAll(); await saveAgentToCloud(ag); };
+  window.addRitual = async () => { const ag = activeAgent(); if (!ag) return; ag.rituals.push({ name: "Novo Ritual", element: "Sangue", circle: "1º", cost: "1 PE", exec: "Padrão", range: "Curto", desc: "" }); renderAll(); await saveAgentToCloud(ag); };
+  window.addPower = async () => { const ag = activeAgent(); if (!ag) return; ag.powers.push({ name: "Nova Habilidade", source: "Classe", desc: "" }); renderAll(); await saveAgentToCloud(ag); };
+  window.addItem = async () => { const ag = activeAgent(); if (!ag) return; ag.inventory.push({ name: "Novo Item", cat: "I", spaces: 1, desc: "" }); renderAll(); await saveAgentToCloud(ag); };
+
+  window.addCombatant = async () => { combatants.push({ name: "Ameaça / Agente", init: 10, pvCur: 50, pvMax: 50, def: 15, notes: "" }); renderGM(); await saveCombatantsToCloud(); };
+  window.editCombatant = async (idx, field, val) => { combatants[idx][field] = val; await saveCombatantsToCloud(); };
+  window.removeCombatant = async (idx) => { combatants.splice(idx, 1); renderGM(); await saveCombatantsToCloud(); };
+  window.sortInitiative = async () => { combatants.sort((a, b) => (Number(b.init) || 0) - (Number(a.init) || 0)); renderGM(); await saveCombatantsToCloud(); };
+
+  async function publishRoll(label, total, detail, crit = false, fumble = false) {
+    const ag = activeAgent();
+    const entry = {
+      author: ag ? ag.name : "Mestre", label, total, detail, crit, fumble,
+      time: new Date().toTimeString().slice(0, 5), ts: Date.now()
+    };
+    if (db) {
+      try {
+        await addDoc(collection(db, "mesas", roomId, "rolagens"), entry);
+        setConnStatus("online", "Rolagem enviada ao Firestore");
+      } catch (e) {
+        setConnStatus("error", "Erro ao enviar rolagem: " + e.message);
+      }
+    }
+  }
+
+  window.rollAttribute = async (attr) => {
+    const ag = activeAgent() || { attrs: { AGI: 1, FOR: 1, INT: 1, PRE: 1, VIG: 1 }, name: "Agente" };
+    const count = Number(ag.attrs[attr]) || 0;
+    const diceCount = count === 0 ? 2 : count;
+    const rolls = Array.from({ length: diceCount }, () => Math.floor(Math.random() * 20) + 1);
+    const chosen = count === 0 ? Math.min(...rolls) : Math.max(...rolls);
+    await publishRoll(`Atributo: ${attr}`, chosen, `[${rolls.join(", ")}]`, chosen === 20, chosen === 1);
+  };
+
+  window.rollSkill = async (skillName, extraBonus = 0, customLabel = null) => {
+    const ag = activeAgent() || { attrs: { AGI: 1, FOR: 1, INT: 1, PRE: 1, VIG: 1 }, skills: {}, name: "Agente" };
+    const sk = ag.skills[skillName] || { attr: "AGI", train: 0, bonus: 0 };
+    const count = Number(ag.attrs[sk.attr]) || 0;
+    const diceCount = count === 0 ? 2 : count;
+    const rolls = Array.from({ length: diceCount }, () => Math.floor(Math.random() * 20) + 1);
+    const chosen = count === 0 ? Math.min(...rolls) : Math.max(...rolls);
+    const mod = (Number(sk.train) || 0) + (Number(sk.bonus) || 0) + (Number(extraBonus) || 0);
+    await publishRoll(customLabel || `${skillName} (${sk.attr})`, chosen + mod, `Dados: [${rolls.join(", ")}] → ${chosen} + ${mod}`, chosen === 20, chosen === 1);
+  };
+
+  window.rollDamage = async (formula, label) => {
+    const m = formula.replace(/\s+/g, "").match(/^(\d+)d(\d+)([+-]\d+)?$/i);
+    if (!m) return alert("Use formato simples como 2d6+3 ou 1d8");
+    const qtd = Number(m[1]), faces = Number(m[2]), mod = Number(m[3] || 0);
+    const rolls = Array.from({ length: qtd }, () => Math.floor(Math.random() * faces) + 1);
+    const sum = rolls.reduce((a, b) => a + b, 0) + mod;
+    await publishRoll(label, sum, `${formula} → [${rolls.join(", ")}] ${mod >= 0 ? "+" + mod : mod}`);
+  };
+
+  window.rollCustom = async (qtd, faces) => {
+    const rolls = Array.from({ length: qtd }, () => Math.floor(Math.random() * faces) + 1);
+    const sum = rolls.reduce((a, b) => a + b, 0);
+    await publishRoll(`Dado livre (${qtd}d${faces})`, sum, `[${rolls.join(", ")}]`, faces === 20 && sum === 20, faces === 20 && sum === 1);
+  };
+
+  window.promptFormula = () => { const f = prompt("Digite a fórmula (ex: 3d6+4):", "2d6+2"); if (f) rollDamage(f, `Fórmula (${f})`); };
+  window.clearLog = async () => { if (!confirm("Limpar histórico de rolagens?")) return; if (!db) return; const snap = await getDocs(collection(db, "mesas", roomId, "rolagens")); snap.forEach(d => deleteDoc(d.ref)); };
+
+  function renderAll() {
+    const ag = activeAgent();
+    if (!ag) return;
+    const list = document.getElementById("agentList");
+    list.innerHTML = "";
+    agents.forEach(a => {
+      const div = document.createElement("div");
+      div.className = "agent-item" + (a.id === ag.id ? " active" : "");
+      div.onclick = () => selectAgent(a.id);
+      div.innerHTML = `<div class="agent-item-info"><strong>${a.name || "Sem Nome"}</strong><small>${a.class} • NEX ${a.nex}%</small></div><button class="btn btn-sm btn-danger" onclick="deleteAgent('${a.id}', event)">✕</button>`;
+      list.appendChild(div);
+    });
+
+    ["name", "player", "origin", "class", "trail", "nex", "rank", "peTurn", "def", "block", "dodge", "move", "notes"].forEach(k => {
+      const el = document.getElementById("f_" + k);
+      if (el && document.activeElement !== el) el.value = ag[k] ?? "";
+    });
+    ["AGI", "FOR", "INT", "PRE", "VIG"].forEach(a => {
+      const el = document.getElementById("attr_" + a);
+      if (el && document.activeElement !== el) el.value = ag.attrs[a] ?? 1;
+    });
+    ["pv", "pe", "san"].forEach(t => {
+      const cur = ag[t + "Cur"] ?? 0, max = Math.max(1, ag[t + "Max"] ?? 1);
+      const elCur = document.getElementById("v_" + t + "Cur"), elMax = document.getElementById("v_" + t + "Max");
+      if (document.activeElement !== elCur) elCur.value = cur;
+      if (document.activeElement !== elMax) elMax.value = ag[t + "Max"] ?? 1;
+      document.getElementById("bar_" + t).style.width = Math.min(100, Math.max(0, (cur / max) * 100)) + "%";
+      document.getElementById("badge_" + t).style.display = cur <= Math.floor(max / 2) ? "inline-block" : "none";
+    });
+
+    const sc = document.getElementById("skillsContainer");
+    sc.innerHTML = "";
+    SKILL_DEFS.forEach(def => {
+      const sk = (ag.skills && ag.skills[def.name]) || { attr: def.attr, train: 0, bonus: 0 };
+      const total = Number(sk.train) + Number(sk.bonus);
+      const row = document.createElement("div");
+      row.className = "skill-row";
+      row.innerHTML = `
+        <span class="skill-name" onclick="rollSkill('${def.name}')">🎲 ${def.name}</span>
+        <select onchange="updateSkill('${def.name}', 'attr', this.value)">${["AGI","FOR","INT","PRE","VIG"].map(a => `<option value="${a}" ${sk.attr===a?"selected":""}>${a}</option>`).join("")}</select>
+        <select onchange="updateSkill('${def.name}', 'train', Number(this.value))">
+          <option value="0" ${sk.train===0?"selected":""}>Destreinado</option>
+          <option value="5" ${sk.train===5?"selected":""}>Treinado +5</option>
+          <option value="10" ${sk.train===10?"selected":""}>Veterano +10</option>
+          <option value="15" ${sk.train===15?"selected":""}>Expert +15</option>
+        </select>
+        <input type="number" value="${sk.bonus}" onchange="updateSkill('${def.name}', 'bonus', Number(this.value))">
+        <span class="skill-total">${total >= 0 ? "+" + total : total}</span>
+      `;
+      sc.appendChild(row);
+    });
+
+    const ac = document.getElementById("attacksContainer"); ac.innerHTML = "";
+    (ag.attacks || []).forEach((atk, i) => {
+      const div = document.createElement("div"); div.className = "list-card";
+      div.innerHTML = `<div class="list-card-row">
+        <input style="flex:2; font-weight:700;" value="${atk.name}" onchange="editList('attacks',${i},'name',this.value)">
+        <select onchange="editList('attacks',${i},'skill',this.value)"><option value="Luta" ${atk.skill==='Luta'?'selected':''}>Luta</option><option value="Pontaria" ${atk.skill==='Pontaria'?'selected':''}>Pontaria</option><option value="Ocultismo" ${atk.skill==='Ocultismo'?'selected':''}>Ocultismo</option></select>
+        <input style="width:65px;" type="number" value="${atk.bonus}" onchange="editList('attacks',${i},'bonus',Number(this.value))">
+        <input style="width:90px;" value="${atk.damage}" onchange="editList('attacks',${i},'damage',this.value)">
+        <input style="width:80px;" value="${atk.crit}" onchange="editList('attacks',${i},'crit',this.value)">
+        <button class="btn btn-sm btn-primary" onclick="rollSkill('${atk.skill}', ${atk.bonus}, 'Ataque: ${atk.name}')">⚔️ Atacar</button>
+        <button class="btn btn-sm" onclick="rollDamage('${atk.damage}', 'Dano: ${atk.name}')">💥 Dano</button>
+        <button class="btn btn-sm btn-danger" onclick="removeList('attacks',${i})">✕</button>
+      </div>`;
+      ac.appendChild(div);
+    });
+
+    const rc = document.getElementById("ritualsContainer"); rc.innerHTML = "";
+    const colors = { Sangue: "var(--sangue)", Morte: "var(--morte)", Energia: "var(--energia)", Conhecimento: "var(--conhecimento)", Medo: "var(--medo)" };
+    (ag.rituals || []).forEach((r, i) => {
+      const div = document.createElement("div"); div.className = "list-card"; div.style.borderLeft = "4px solid " + (colors[r.element] || "#fff");
+      div.innerHTML = `<div class="list-card-row">
+        <input style="flex:2; font-weight:700;" value="${r.name}" onchange="editList('rituals',${i},'name',this.value)">
+        <select onchange="editList('rituals',${i},'element',this.value)">${["Sangue","Morte","Energia","Conhecimento","Medo"].map(el => `<option value="${el}" ${r.element===el?'selected':''}>${el}</option>`).join("")}</select>
+        <input style="width:55px;" value="${r.circle}" onchange="editList('rituals',${i},'circle',this.value)">
+        <input style="width:70px;" value="${r.cost}" onchange="editList('rituals',${i},'cost',this.value)">
+        <input style="width:90px;" value="${r.exec}" onchange="editList('rituals',${i},'exec',this.value)">
+        <input style="width:90px;" value="${r.range}" onchange="editList('rituals',${i},'range',this.value)">
+        <button class="btn btn-sm" onclick="rollSkill('Ocultismo', 0, 'Custo do Medo (${r.name})')">🔮 Ocultismo</button>
+        <button class="btn btn-sm btn-danger" onclick="removeList('rituals',${i})">✕</button>
+      </div><textarea rows="2" onchange="editList('rituals',${i},'desc',this.value)">${r.desc || ""}</textarea>`;
+      rc.appendChild(div);
+    });
+
+    const pc = document.getElementById("powersContainer"); pc.innerHTML = "";
+    (ag.powers || []).forEach((p, i) => {
+      const div = document.createElement("div"); div.className = "list-card";
+      div.innerHTML = `<div class="list-card-row"><input style="flex:2; font-weight:700;" value="${p.name}" onchange="editList('powers',${i},'name',this.value)"><input style="flex:1;" value="${p.source}" onchange="editList('powers',${i},'source',this.value)"><button class="btn btn-sm btn-danger" onclick="removeList('powers',${i})">✕</button></div><textarea rows="2" onchange="editList('powers',${i},'desc',this.value)">${p.desc || ""}</textarea>`;
+      pc.appendChild(div);
+    });
+
+    const ic = document.getElementById("inventoryContainer"); ic.innerHTML = "";
+    let usedSpaces = 0;
+    (ag.inventory || []).forEach((it, i) => {
+      usedSpaces += Number(it.spaces) || 0;
+      const div = document.createElement("div"); div.className = "list-card";
+      div.innerHTML = `<div class="list-card-row"><input style="flex:2; font-weight:700;" value="${it.name}" onchange="editList('inventory',${i},'name',this.value)"><input style="width:65px;" value="${it.cat}" onchange="editList('inventory',${i},'cat',this.value)"><input style="width:70px;" type="number" step="0.5" value="${it.spaces}" onchange="editList('inventory',${i},'spaces',Number(this.value))"><input style="flex:2;" value="${it.desc || ""}" onchange="editList('inventory',${i},'desc',this.value)"><button class="btn btn-sm btn-danger" onclick="removeList('inventory',${i})">✕</button></div>`;
+      ic.appendChild(div);
+    });
+    document.getElementById("loadSummary").textContent = `${usedSpaces} / ${Math.max(2, (Number(ag.attrs.FOR) || 0) * 5)}`;
+  }
+
+  function renderGM() {
+    const gc = document.getElementById("gmContainer"); gc.innerHTML = "";
+    combatants.forEach((c, i) => {
+      const div = document.createElement("div"); div.className = "list-card";
+      div.innerHTML = `<div class="list-card-row"><input style="width:60px; text-align:center; font-weight:800;" type="number" value="${c.init}" onchange="editCombatant(${i},'init',Number(this.value))"><input style="flex:2; font-weight:700;" value="${c.name}" onchange="editCombatant(${i},'name',this.value)"><span>PV:</span><input style="width:65px;" type="number" value="${c.pvCur}" onchange="editCombatant(${i},'pvCur',Number(this.value))"> / <input style="width:65px;" type="number" value="${c.pvMax}" onchange="editCombatant(${i},'pvMax',Number(this.value))"><span>Def:</span><input style="width:55px;" type="number" value="${c.def}" onchange="editCombatant(${i},'def',Number(this.value))"><input style="flex:2;" value="${c.notes || ""}" onchange="editCombatant(${i},'notes',this.value)"><button class="btn btn-sm btn-danger" onclick="removeCombatant(${i})">✕</button></div>`;
+      gc.appendChild(div);
+    });
+  }
+
+  window.switchTab = (tabId, btn) => {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".tab-content").forEach(c => c.classList.remove("active"));
+    btn.classList.add("active"); document.getElementById("tab_" + tabId).classList.add("active");
+  };
+
+  window.exportAll = () => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify({ roomId, agents, combatants }, null, 2)], { type: "application/json" }));
+    a.download = `ordem_mesa_${roomId}_backup.json`; a.click();
+  };
+
+  window.importAll = (e) => {
+    const file = e.target.files[0]; if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async (ev) => {
+      try {
+        const data = JSON.parse(ev.target.result);
+        if (data.agents) for (const ag of data.agents) await saveAgentToCloud(ag);
+        if (data.combatants) { combatants = data.combatants; await saveCombatantsToCloud(); }
+        alert("Backup restaurado!");
+      } catch (err) { alert("Arquivo inválido."); }
+    };
+    reader.readAsText(file);
+  };
+
+  initRealtime();
+</script>
+</body>
+</html>
