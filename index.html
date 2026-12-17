@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="google" content="notranslate">
-<title>O.R.D.E.M. // Terminal de Operações v1.3</title>
+<title>O.R.D.E.M. // Terminal de Operações v0.9</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
@@ -70,7 +70,7 @@
 
   .gate-card {
     width: 100%;
-    max-width: 470px;
+    max-width: 460px;
     background: var(--bg-elevated);
     border: 1px solid var(--line);
     border-radius: 14px;
@@ -78,8 +78,8 @@
     box-shadow: 0 24px 70px rgba(0, 0, 0, 0.75);
     display: flex;
     flex-direction: column;
-    gap: 18px;
-    max-height: 90vh;
+    gap: 16px;
+    max-height: 92vh;
     overflow-y: auto;
   }
 
@@ -142,52 +142,22 @@
     border: 1px solid var(--line-strong);
   }
 
-  .gate-error-box {
-    display: none;
-    flex-direction: column;
-    gap: 6px;
-    padding: 12px 14px;
-    border-radius: 9px;
-    background: rgba(239, 68, 68, 0.14);
-    border: 1px solid rgba(239, 68, 68, 0.55);
-    color: #f87171;
-  }
-
-  .gate-error-box.visible {
-    display: flex;
-  }
-
-  .gate-error-title {
-    font-size: 0.82rem;
-    font-weight: 700;
-    color: #ef4444;
-    line-height: 1.4;
-  }
-
-  .gate-error-code {
-    font-size: 0.72rem;
-    font-weight: 700;
-    color: #fca5a5;
-    background: rgba(127, 29, 29, 0.45);
-    border: 1px solid rgba(239, 68, 68, 0.35);
-    padding: 4px 8px;
-    border-radius: 6px;
-    align-self: flex-start;
-    word-break: break-word;
-  }
-
-  .seed-box {
+  .quick-test-box {
     border-top: 1px solid var(--line);
-    padding-top: 14px;
+    padding-top: 12px;
     display: flex;
     flex-direction: column;
     gap: 8px;
   }
 
-  .seed-note {
-    font-size: 0.73rem;
+  .quick-test-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 0.75rem;
     color: var(--ink-muted);
-    line-height: 1.4;
+    flex-wrap: wrap;
   }
 
   .role-grid {
@@ -237,6 +207,28 @@
     border-radius: 4px;
     background: var(--crimson-bg);
     color: var(--crimson-bright);
+  }
+
+  .gate-alert {
+    display: none;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    line-height: 1.4;
+  }
+
+  .gate-alert.err {
+    display: block;
+    background: rgba(239, 68, 68, 0.12);
+    border: 1px solid rgba(239, 68, 68, 0.38);
+    color: #fca5a5;
+  }
+
+  .gate-alert.info {
+    display: block;
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    color: #bae6fd;
   }
 
   .workspace {
@@ -307,10 +299,9 @@
     gap: 8px;
   }
 
-  .room-meta { min-width: 0; flex: 1; }
+  .room-meta { min-width: 0; }
   .room-meta small { display: block; font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-dim); }
   .room-meta strong { display: block; font-size: 0.85rem; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .room-actions { display: flex; gap: 4px; flex-shrink: 0; }
 
   .role-banner {
     display: flex;
@@ -332,11 +323,12 @@
     overflow-y: auto;
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 7px;
+    padding-right: 2px;
   }
 
-  .agent-item {
-    padding: 10px 12px;
+  .agent-card {
+    padding: 11px 12px;
     border-radius: 9px;
     background: var(--bg-surface);
     border: 1px solid var(--line);
@@ -348,14 +340,14 @@
     transition: all 0.14s ease;
   }
 
-  .agent-item:hover { background: var(--bg-surface-hover); border-color: var(--line-strong); }
-  .agent-item.active {
-    background: linear-gradient(90deg, rgba(225, 29, 72, 0.16), var(--bg-surface));
+  .agent-card:hover { background: var(--bg-surface-hover); border-color: var(--line-strong); }
+  .agent-card.active {
+    background: linear-gradient(90deg, rgba(225, 29, 72, 0.15), var(--bg-surface));
     border-color: rgba(225, 29, 72, 0.65);
   }
 
-  .agent-item strong { display: block; font-size: 0.86rem; color: var(--ink); }
-  .agent-item small { display: block; font-size: 0.7rem; color: var(--ink-muted); margin-top: 2px; }
+  .agent-card strong { display: block; font-size: 0.88rem; font-weight: 600; color: var(--ink); }
+  .agent-card small { display: block; font-size: 0.72rem; color: var(--ink-muted); margin-top: 2px; }
 
   .sidebar-footer {
     display: flex;
@@ -364,6 +356,23 @@
     padding-top: 12px;
     border-top: 1px solid var(--line);
   }
+
+  .credits-box {
+    margin-top: 4px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: var(--bg-field);
+    border: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 0.7rem;
+    color: var(--ink-muted);
+  }
+
+  .credits-box strong { color: var(--ink); font-weight: 600; }
+  .version-tag { color: var(--crimson-bright); font-weight: 700; font-size: 0.68rem; }
 
   .btn {
     background: var(--bg-surface);
@@ -516,8 +525,73 @@
   .tab-trigger:hover { color: var(--ink); border-color: var(--line-strong); }
   .tab-trigger.active { background: var(--crimson); border-color: var(--crimson); color: #fff; }
 
+  .sub-tab-strip {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+
+  .sub-tab-btn {
+    background: var(--bg-field);
+    border: 1px solid var(--line);
+    color: var(--ink-muted);
+    padding: 6px 12px;
+    border-radius: 7px;
+    font-size: 0.76rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+
+  .sub-tab-btn:hover { color: var(--ink); border-color: var(--line-strong); }
+  .sub-tab-btn.active { background: var(--crimson-bg); border-color: var(--crimson); color: var(--crimson-bright); }
+
   .tab-pane { display: none; }
   .tab-pane.active { display: block; }
+
+  .selector-bar {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    flex-wrap: wrap;
+    background: var(--bg-surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 11px 12px;
+    margin-bottom: 12px;
+  }
+
+  .selector-bar label { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-muted); }
+  .selector-bar select, .selector-bar input { background: var(--bg-field); border: 1px solid var(--line); color: var(--ink); border-radius: 8px; padding: 6px 10px; font-size: 0.82rem; }
+
+  .crit-pill {
+    font-size: 0.72rem;
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: rgba(225, 29, 72, 0.14);
+    border: 1px solid rgba(225, 29, 72, 0.35);
+    color: var(--crimson-bright);
+    font-weight: 700;
+  }
+
+  .origin-info {
+    background: var(--bg-surface);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--san);
+    border-radius: 9px;
+    padding: 9px 12px;
+    font-size: 0.78rem;
+    color: var(--ink-muted);
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .origin-info strong { color: var(--ink); }
 
   .skills-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 8px; }
   .skill-item {
@@ -558,6 +632,7 @@
     font-size: 0.82rem;
     font-family: 'Inter', sans-serif;
   }
+  .entry-card textarea { width: 100%; }
 
   .roll-drawer {
     width: 300px;
@@ -593,10 +668,10 @@
   <!-- TELA 1: ENTRAR OU CRIAR MESA -->
   <section class="gate-screen" id="gateScreen">
     <div class="gate-card">
-      <div class="gate-badge">● ORDEM PARANORMAL // VTT</div>
+      <div class="gate-badge">● ORDEM PARANORMAL // VERSÃO 0.9</div>
       <div class="gate-heading">
         <h1 class="display" id="gateTitle">Entrar na Mesa</h1>
-        <p id="gateSubtitle">Digite o ID e a senha de uma mesa já existente para acessar.</p>
+        <p id="gateSubtitle">Digite o ID e a senha de uma mesa já existente para escolher seu papel e agente.</p>
       </div>
 
       <div class="mode-switch">
@@ -618,43 +693,40 @@
           <input type="password" id="gateRoomPassConfirm" placeholder="Repita a senha para criar">
         </div>
 
+        <div class="gate-alert" id="gateAlert"></div>
+
         <button type="submit" class="btn btn-crimson" id="gateSubmitBtn" style="padding:11px 14px; margin-top:4px;">
           Continuar
         </button>
-
-        <div class="gate-error-box" id="gateErrBox" role="alert" aria-live="polite">
-          <div class="gate-error-title" id="gateErrMsg"></div>
-          <div class="gate-error-code mono" id="gateErrCode"></div>
-        </div>
       </form>
 
-      <div class="seed-box">
-        <span class="panel-title">Ambiente de Teste</span>
-        <p class="seed-note">Grava no Firestore a mesa de teste com ID <code class="mono">preparados</code>, senha <code class="mono">simmestre</code> e um agente inicial.</p>
-        <button type="button" class="btn btn-sm" id="seedTestBtn" onclick="seedTestRoom()">
-          Preparar Mesa Teste ("preparados")
-        </button>
+      <div class="quick-test-box">
+        <span class="panel-title">Acesso rápido de teste</span>
+        <div class="quick-test-row">
+          <span>ID: <strong class="mono">preparados</strong> • Senha: <strong class="mono">simmestre</strong></span>
+          <button type="button" class="btn btn-sm" id="quickTestBtn" onclick="enterOrSeedTestRoom()">Entrar / Criar Mesa Teste</button>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- TELA 2: SELEÇÃO DE PAPEL -->
+  <!-- TELA 2: SELEÇÃO DE PAPEL (MESTRE OU JOGADOR) ANTES DO AGENTE -->
   <section class="gate-screen" id="roleScreen" style="display:none;">
     <div class="gate-card">
       <div class="gate-badge">● MESA: <span class="mono" id="roleRoomLabel">-</span></div>
       <div class="gate-heading">
         <h1 class="display">Quem está acessando?</h1>
-        <p>Escolha seu papel para abrir o terminal da mesa.</p>
+        <p>Escolha o seu papel na mesa antes de selecionar ou abrir a ficha do agente.</p>
       </div>
 
       <div class="role-grid">
         <button type="button" class="role-option" onclick="selectRole('gm')">
           <strong>Mestre <span class="role-tag">GM</span></strong>
-          <small>Vê todas as rolagens e usa o escudo do mestre.</small>
+          <small>Vê todas as rolagens da mesa e gerencia todas as fichas.</small>
         </button>
         <button type="button" class="role-option" onclick="selectRole('player')">
           <strong>Jogador <span class="role-tag" style="background:rgba(56,189,248,0.15); color:#7dd3fc;">Player</span></strong>
-          <small>Vê suas rolagens e gerencia sua ficha.</small>
+          <small>Vê apenas as próprias rolagens e usa a ficha do seu agente.</small>
         </button>
       </div>
 
@@ -678,28 +750,37 @@
           <small>Mesa ativa</small>
           <strong class="mono" id="activeRoomLabel">-</strong>
         </div>
-        <div class="room-actions">
-          <button type="button" class="btn btn-sm" id="copyRoomBtn" onclick="copyRoomId()" title="Copiar ID da mesa">Copiar</button>
-          <button type="button" class="btn btn-sm" onclick="leaveRoom()">Sair</button>
-        </div>
+        <button type="button" class="btn btn-sm" onclick="leaveRoom()">Sair</button>
       </div>
 
       <div class="role-banner">
         <span>Papel: <strong id="currentRoleBadge">-</strong></span>
-        <button type="button" class="btn btn-sm" onclick="switchRole()">Trocar</button>
+        <button type="button" class="btn btn-sm" onclick="backToRoleSelect()">Trocar Papel</button>
+      </div>
+
+      <div id="gmCreateAgentWrap" style="display:flex; flex-direction:column; gap:6px;">
+        <button type="button" class="btn btn-crimson" id="createAgentBtn" onclick="createAgent()">+ Novo Agente</button>
       </div>
 
       <div class="agent-list" id="agentList"></div>
 
       <div class="sidebar-footer">
-        <button type="button" class="btn btn-crimson" onclick="createAgent()">+ Novo Personagem</button>
         <button type="button" class="btn btn-sm" id="exportBtn" onclick="exportBackup()">Baixar Backup (.JSON)</button>
         <button type="button" class="btn btn-sm" id="importBtn" onclick="document.getElementById('backupInput').click()">Restaurar Backup</button>
         <input type="file" id="backupInput" accept=".json" style="display:none" onchange="importBackup(event)">
+
+        <div class="credits-box">
+          <div>
+            <small style="display:block; font-size:0.6rem; text-transform:uppercase; letter-spacing:0.06em; color:var(--ink-dim);">Criador</small>
+            <strong>Emanuel Porfirio</strong>
+          </div>
+          <span class="version-tag mono">Versão 0.9</span>
+        </div>
       </div>
     </aside>
 
     <main class="main">
+      <!-- IDENTIDADE & ORIGEM -->
       <section class="panel identity-grid">
         <div class="field span-2">
           <label for="f_name">Nome do Personagem</label>
@@ -710,8 +791,8 @@
           <input type="text" id="f_player" onchange="updateField('player', this.value)">
         </div>
         <div class="field">
-          <label for="f_origin">Origem</label>
-          <input type="text" id="f_origin" onchange="updateField('origin', this.value)">
+          <label for="f_origin">Origem (aplica bônus automático)</label>
+          <select id="f_origin" onchange="applyOriginSelection(this.value)"></select>
         </div>
         <div class="field">
           <label for="f_class">Classe</label>
@@ -740,8 +821,12 @@
             <option value="Agente de Elite">Agente de Elite</option>
           </select>
         </div>
+        <div class="origin-info" id="originInfoBar">
+          <span>Selecione uma <strong>Origem</strong> para treinar automaticamente as perícias e adicionar o poder correspondente.</span>
+        </div>
       </section>
 
+      <!-- ATRIBUTOS & STATUS VITAIS -->
       <section class="overview-grid">
         <div class="panel">
           <div class="panel-header">
@@ -848,583 +933,93 @@
         </div>
       </section>
 
+      <!-- ABAS PRINCIPAIS -->
       <nav class="tab-strip">
-        <button type="button" class="tab-trigger active" data-tab="skills" onclick="switchTab('skills', this)">Perícias</button>
-        <button type="button" class="tab-trigger" data-tab="combat" onclick="switchTab('combat', this)">Combate</button>
-        <button type="button" class="tab-trigger" data-tab="rituals" onclick="switchTab('rituals', this)">Rituais & Poderes</button>
-        <button type="button" class="tab-trigger" data-tab="inventory" onclick="switchTab('inventory', this)">Inventário & Notas</button>
-        <button type="button" class="tab-trigger" data-tab="gm" id="gmTabBtn" onclick="switchTab('gm', this)" style="margin-left:auto;">Escudo do Mestre</button>
+        <button type="button" class="tab-trigger active" onclick="switchTab('skills', this)">Perícias</button>
+        <button type="button" class="tab-trigger" onclick="switchTab('damage', this)">Dano</button>
+        <button type="button" class="tab-trigger" onclick="switchTab('rituals', this)">Rituais</button>
+        <button type="button" class="tab-trigger" onclick="switchTab('powers', this)">Habilidades</button>
+        <button type="button" class="tab-trigger" onclick="switchTab('inventory', this)">Inventário & Notas</button>
+        <button type="button" class="tab-trigger" id="gmTabBtn" onclick="switchTab('gm', this)" style="margin-left:auto;">Escudo do Mestre</button>
       </nav>
 
+      <!-- ABA 1: PERÍCIAS -->
       <section class="tab-pane active panel" id="tab_skills">
         <div class="panel-header">
           <span class="panel-title">Perícias</span>
-          <span class="panel-hint">Clique no nome para rolar</span>
+          <span class="panel-hint">Selecione a perícia e role ou clique no nome</span>
+        </div>
+        <div class="selector-bar">
+          <label for="selectedSkillRoll">Perícia:</label>
+          <select id="selectedSkillRoll" style="min-width:170px;"></select>
+          <label for="extraSkillBonus">Bônus:</label>
+          <input type="number" class="mono" id="extraSkillBonus" value="0" style="width:72px;">
+          <button type="button" class="btn btn-sm btn-crimson" onclick="rollSelectedSkill()">Rolar Perícia</button>
         </div>
         <div class="skills-grid" id="skillsContainer"></div>
       </section>
 
-      <section class="tab-pane panel" id="tab_combat">
+      <!-- ABA 2: DANO & ARMAS SEPARADAS POR NÍVEL -->
+      <section class="tab-pane panel" id="tab_damage">
         <div class="panel-header">
-          <span class="panel-title">Armas & Ataques</span>
-          <button type="button" class="btn btn-sm btn-crimson" onclick="addWeapon()">+ Nova Arma</button>
-        </div>
-        <div class="stack" id="weaponsContainer"></div>
-      </section>
-
-      <section class="tab-pane panel" id="tab_rituals">
-        <div class="panel-header">
-          <span class="panel-title">Rituais</span>
-          <button type="button" class="btn btn-sm btn-crimson" onclick="addRitual()">+ Novo Ritual</button>
-        </div>
-        <div class="stack" id="ritualsContainer"></div>
-        <div class="panel-header" style="margin-top:18px;">
-          <span class="panel-title">Poderes & Habilidades</span>
-          <button type="button" class="btn btn-sm" onclick="addPower()">+ Novo Poder</button>
-        </div>
-        <div class="stack" id="powersContainer"></div>
-      </section>
-
-      <section class="tab-pane panel" id="tab_inventory">
-        <div class="panel-header">
-          <span class="panel-title">Inventário (<span class="mono" id="loadSummary">0 / 5</span> espaços)</span>
-          <button type="button" class="btn btn-sm btn-crimson" onclick="addItem()">+ Novo Item</button>
-        </div>
-        <div class="stack" id="inventoryContainer"></div>
-        <div class="field" style="margin-top:16px;">
-          <label for="f_notes">Anotações & Pistas</label>
-          <textarea id="f_notes" rows="6" onchange="updateField('notes', this.value)"></textarea>
-        </div>
-      </section>
-
-      <section class="tab-pane panel" id="tab_gm">
-        <div class="panel-header">
-          <span class="panel-title">Iniciativa & Ameaças</span>
-          <div style="display:flex; gap:8px;">
-            <button type="button" class="btn btn-sm" onclick="sortInitiative()">Ordenar Iniciativa</button>
-            <button type="button" class="btn btn-sm btn-crimson" onclick="addCombatant()">+ Adicionar</button>
+          <span class="panel-title">Arsenal & Rolagem de Dano</span>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm" onclick="addAllWeaponsToAgent()">+ Carregar Nível Atual</button>
+            <button type="button" class="btn btn-sm btn-crimson" onclick="addDamageEntry()">+ Dano Manual</button>
           </div>
         </div>
-        <div class="stack" id="gmContainer"></div>
+
+        <div class="sub-tab-strip" id="weaponTierTabs">
+          <button type="button" class="sub-tab-btn active" onclick="setWeaponTier('Simples', this)">Armas Simples</button>
+          <button type="button" class="sub-tab-btn" onclick="setWeaponTier('Tática', this)">Armas Táticas</button>
+          <button type="button" class="sub-tab-btn" onclick="setWeaponTier('Pesada', this)">Armas Pesadas</button>
+        </div>
+
+        <div class="selector-bar">
+          <label for="weaponCatalogSelect">Selecionar:</label>
+          <select id="weaponCatalogSelect" style="min-width:230px;" onchange="syncWeaponPreview()"></select>
+          <span class="crit-pill mono" id="weaponCatalogInfo">1d4 • Margem 19 • x2</span>
+          <button type="button" class="btn btn-sm btn-crimson" onclick="addWeaponFromCatalog()">Adicionar Arma</button>
+        </div>
+
+        <div class="selector-bar">
+          <label for="selectedDamageRoll">Arma / Dano:</label>
+          <select id="selectedDamageRoll" style="min-width:190px;" onchange="onSelectDamageChange()"></select>
+          <label for="attackSkillSelect">Acerto:</label>
+          <select id="attackSkillSelect" style="width:110px;">
+            <option value="Luta">Luta (FOR)</option>
+            <option value="Pontaria">Pontaria (AGI)</option>
+          </select>
+          <label for="customDamageFormula">Fórmula:</label>
+          <input type="text" class="mono" id="customDamageFormula" placeholder="Ex: 2d8+4" style="width:105px;">
+          <select id="damageMultInput" class="mono" style="width:62px;" title="Multiplicador Crítico">
+            <option value="2">x2</option>
+            <option value="3">x3</option>
+            <option value="4">x4</option>
+          </select>
+          <input type="number" class="mono" id="threatBonusInput" value="0" title="Bônus Margem (ex: -2 reduz 20 para 18)" style="width:58px;">
+          <button type="button" class="btn btn-sm" onclick="rollSelectedWeaponAttack()">Acertar</button>
+          <button type="button" class="btn btn-sm btn-crimson" onclick="rollSelectedDamage(false)">Dano</button>
+          <button type="button" class="btn btn-sm" onclick="rollSelectedDamage(true)">Crítico</button>
+        </div>
+
+        <div class="stack" id="damageContainer"></div>
       </section>
-    </main>
 
-    <aside class="roll-drawer">
-      <div class="panel-header" style="margin-bottom:0;">
-        <span class="panel-title" id="rollPanelTitle">Rolagens ao Vivo</span>
-        <button type="button" class="btn btn-sm" id="clearLogBtn" onclick="clearLog()">Limpar</button>
-      </div>
-      <div class="dice-grid">
-        <button type="button" class="btn btn-sm mono" onclick="rollCustom(1, 20)">d20</button>
-        <button type="button" class="btn btn-sm mono" onclick="rollCustom(1, 12)">d12</button>
-        <button type="button" class="btn btn-sm mono" onclick="rollCustom(1, 10)">d10</button>
-        <button type="button" class="btn btn-sm mono" onclick="rollCustom(1, 8)">d8</button>
-        <button type="button" class="btn btn-sm mono" onclick="rollCustom(1, 6)">d6</button>
-        <button type="button" class="btn btn-sm mono" onclick="rollCustom(1, 4)">d4</button>
-        <button type="button" class="btn btn-sm mono" onclick="rollCustom(1, 100)">d100</button>
-        <button type="button" class="btn btn-sm" onclick="promptFormula()">Livre</button>
-      </div>
-      <div class="log-stream" id="diceLog"></div>
-    </aside>
-  </div>
+      <!-- ABA 3: RITUAIS SEPARADOS POR CÍRCULO -->
+      <section class="tab-pane panel" id="tab_rituals">
+        <div class="panel-header">
+          <span class="panel-title">Grimório & Rituais</span>
+          <button type="button" class="btn btn-sm btn-crimson" onclick="addRitual()">+ Ritual Manual</button>
+        </div>
 
-<script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-  import { getFirestore, doc, getDoc, collection, onSnapshot, setDoc, deleteDoc, addDoc, getDocs, query, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+        <div class="sub-tab-strip" id="ritualCircleTabs">
+          <button type="button" class="sub-tab-btn active" onclick="setRitualCircle('1º', this)">1º Círculo</button>
+          <button type="button" class="sub-tab-btn" onclick="setRitualCircle('2º', this)">2º Círculo</button>
+          <button type="button" class="sub-tab-btn" onclick="setRitualCircle('3º', this)">3º Círculo</button>
+          <button type="button" class="sub-tab-btn" onclick="setRitualCircle('4º', this)">4º Círculo</button>
+        </div>
 
-  const firebaseConfig = {
-    apiKey: "AIzaSyDTz1zlEkmChRJjYWo_Evy9TWLJPEviNx0",
-    authDomain: "ordem-rpg-mesa-20165.firebaseapp.com",
-    projectId: "ordem-rpg-mesa-20165",
-    storageBucket: "ordem-rpg-mesa-20165.firebasestorage.app",
-    messagingSenderId: "841807231156",
-    appId: "1:841807231156:web:89857cb14c9a6a85d4ffe1",
-    measurementId: "G-WNVQWZ0G8G"
-  };
-
-  const TEST_ROOM = {
-    id: "preparados",
-    pass: "simmestre",
-    agentName: "Agente Teste"
-  };
-
-  const SKILL_DEFS = [
-    { name: "Acrobacia", attr: "AGI" }, { name: "Adestramento", attr: "PRE" },
-    { name: "Artes", attr: "PRE" }, { name: "Atletismo", attr: "FOR" },
-    { name: "Atualidades", attr: "INT" }, { name: "Ciências", attr: "INT" },
-    { name: "Crime", attr: "AGI" }, { name: "Diplomacia", attr: "PRE" },
-    { name: "Enganação", attr: "PRE" }, { name: "Fortitude", attr: "VIG" },
-    { name: "Furtividade", attr: "AGI" }, { name: "Iniciativa", attr: "AGI" },
-    { name: "Intimidação", attr: "PRE" }, { name: "Intuição", attr: "PRE" },
-    { name: "Investigação", attr: "INT" }, { name: "Luta", attr: "FOR" },
-    { name: "Medicina", attr: "INT" }, { name: "Ocultismo", attr: "INT" },
-    { name: "Percepção", attr: "PRE" }, { name: "Pilotagem", attr: "AGI" },
-    { name: "Pontaria", attr: "AGI" }, { name: "Profissão", attr: "INT" },
-    { name: "Reflexos", attr: "AGI" }, { name: "Religião", attr: "PRE" },
-    { name: "Sobrevivência", attr: "INT" }, { name: "Tática", attr: "INT" },
-    { name: "Tecnologia", attr: "INT" }, { name: "Vontade", attr: "PRE" }
-  ];
-
-  let db = null;
-  let initError = null;
-  try {
-    const app = initializeApp(firebaseConfig);
-    db = getFirestore(app);
-  } catch (e) {
-    initError = e;
-    console.error("Erro ao iniciar Firebase:", e);
-  }
-
-  let gateMode = "enter";
-  let roomId = null;
-  let userRole = null;
-  let agents = [];
-  let activeId = localStorage.getItem("ordem_active_agent") || null;
-  let combatants = [];
-  let unsubs = [];
-
-  function isGM() { return userRole === "gm"; }
-
-  function isEditingInside(container) {
-    const active = document.activeElement;
-    return container && active && container.contains(active) &&
-      (active.tagName === "INPUT" || active.tagName === "TEXTAREA" || active.tagName === "SELECT");
-  }
-
-  function setStatus(state, label) {
-    const dot = document.getElementById("statusDot");
-    const text = document.getElementById("statusText");
-    const pill = document.getElementById("statusPill");
-    if (dot) dot.className = "dot" + (state === "online" ? " online" : state === "error" ? " error" : "");
-    if (text) text.textContent = label;
-    if (pill) pill.title = label;
-  }
-
-  function formatErrorName(err, fallbackCode = "ERR_UNKNOWN") {
-    if (!err) return fallbackCode;
-    if (typeof err === "string") return err;
-    if (err.code) return String(err.code);
-    if (err.name && err.name !== "Error") return `${err.name}: ${err.message || fallbackCode}`;
-    return fallbackCode;
-  }
-
-  function showGateError(message, errorObjOrCode = "ERR_ACCESS") {
-    const box = document.getElementById("gateErrBox");
-    const msgEl = document.getElementById("gateErrMsg");
-    const codeEl = document.getElementById("gateErrCode");
-    if (!box || !msgEl || !codeEl) return;
-
-    const codeText = formatErrorName(errorObjOrCode);
-    msgEl.textContent = message;
-    codeEl.textContent = `Erro: ${codeText}`;
-    box.classList.add("visible");
-  }
-
-  function clearGateError() {
-    const box = document.getElementById("gateErrBox");
-    const msgEl = document.getElementById("gateErrMsg");
-    const codeEl = document.getElementById("gateErrCode");
-    if (msgEl) msgEl.textContent = "";
-    if (codeEl) codeEl.textContent = "";
-    if (box) box.classList.remove("visible");
-  }
-
-  function hideAllScreens() {
-    document.getElementById("gateScreen").style.display = "none";
-    document.getElementById("roleScreen").style.display = "none";
-    document.getElementById("workspace").classList.remove("active");
-  }
-
-  window.copyRoomId = async () => {
-    if (!roomId) return;
-    try {
-      await navigator.clipboard.writeText(roomId);
-      const btn = document.getElementById("copyRoomBtn");
-      if (btn) {
-        btn.textContent = "Copiado!";
-        setTimeout(() => { btn.textContent = "Copiar"; }, 1400);
-      }
-    } catch (_) {
-      prompt("Copie o ID da mesa:", roomId);
-    }
-  };
-
-  window.setGateMode = (mode) => {
-    gateMode = mode;
-    clearGateError();
-    document.getElementById("modeEnterBtn").classList.toggle("active", mode === "enter");
-    document.getElementById("modeCreateBtn").classList.toggle("active", mode === "create");
-    document.getElementById("confirmPassWrap").style.display = mode === "create" ? "flex" : "none";
-    document.getElementById("gateRoomPassConfirm").required = mode === "create";
-
-    if (mode === "enter") {
-      document.getElementById("gateTitle").textContent = "Entrar na Mesa";
-      document.getElementById("gateSubtitle").textContent = "Digite o ID e a senha de uma mesa já existente para acessar.";
-      document.getElementById("gateSubmitBtn").textContent = "Continuar";
-    } else {
-      document.getElementById("gateTitle").textContent = "Criar Nova Mesa";
-      document.getElementById("gateSubtitle").textContent = "Escolha um ID único e defina uma senha para proteger a sua mesa.";
-      document.getElementById("gateSubmitBtn").textContent = "Criar Mesa";
-    }
-  };
-
-  function sanitizeId(raw) {
-    return (raw || "").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "-");
-  }
-
-  async function hashPassword(pass) {
-    if (window.crypto && window.crypto.subtle) {
-      const data = new TextEncoder().encode(pass);
-      const digest = await crypto.subtle.digest("SHA-256", data);
-      return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, "0")).join("");
-    }
-    return "plain_" + btoa(unescape(encodeURIComponent(pass)));
-  }
-
-  function defaultAgent(name = "Agente 01") {
-    const skills = {};
-    SKILL_DEFS.forEach(s => { skills[s.name] = { attr: s.attr, train: 0, bonus: 0 }; });
-    return {
-      id: "ag_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-      name, player: "", origin: "", class: "Combatente", trail: "", nex: 5, rank: "Recruta",
-      attrs: { AGI: 1, FOR: 1, INT: 1, PRE: 1, VIG: 1 },
-      peTurn: 1, pvCur: 20, pvMax: 20, peCur: 2, peMax: 2, sanCur: 12, sanMax: 12,
-      def: 11, block: 0, dodge: 11, move: "9m",
-      skills,
-      weapons: [{ name: "Faca", skill: "Luta", damage: "1d4", crit: "19/x2", type: "Corte" }],
-      rituals: [], powers: [], inventory: [], notes: ""
-    };
-  }
-
-  function activeAgent() {
-    return agents.find(a => a.id === activeId) || agents[0];
-  }
-
-  async function saveAgentToCloud(ag) {
-    if (!ag || !db || !roomId) return;
-    setStatus("connecting", "Salvando...");
-    try {
-      await setDoc(doc(db, "mesas", roomId, "agentes", ag.id), ag);
-      setStatus("online", "Sincronizado");
-    } catch (e) {
-      setStatus("error", "Erro ao salvar");
-    }
-  }
-
-  async function saveCombatantsToCloud() {
-    if (!db || !roomId || !isGM()) return;
-    setStatus("connecting", "Salvando...");
-    try {
-      await setDoc(doc(db, "mesas", roomId, "estado", "combate"), { list: combatants });
-      setStatus("online", "Sincronizado");
-    } catch (e) {
-      setStatus("error", "Erro no combate");
-    }
-  }
-
-  function clearSubs() {
-    unsubs.forEach(fn => { try { if (typeof fn === "function") fn(); } catch (_) {} });
-    unsubs = [];
-  }
-
-  function showRoleScreen(cleanId, passHash) {
-    clearSubs();
-    clearGateError();
-    userRole = null;
-    localStorage.removeItem("ordem_user_role");
-    roomId = cleanId;
-    localStorage.setItem("ordem_room_id", cleanId);
-    localStorage.setItem("ordem_room_pass_hash", passHash);
-    document.getElementById("roleRoomLabel").textContent = cleanId;
-    hideAllScreens();
-    document.getElementById("roleScreen").style.display = "flex";
-  }
-
-  window.seedTestRoom = async () => {
-    if (!db) {
-      showGateError("Não foi possível inicializar o banco de dados Firestore.", initError || "ERR_FIRESTORE_INIT");
-      return;
-    }
-
-    const btn = document.getElementById("seedTestBtn");
-    btn.disabled = true;
-    clearGateError();
-
-    try {
-      const pHash = await hashPassword(TEST_ROOM.pass);
-      const metaRef = doc(db, "mesas", TEST_ROOM.id, "meta", "acesso");
-      await setDoc(metaRef, { passHash: pHash, createdAt: Date.now(), isTestRoom: true });
-
-      const sampleAgent = defaultAgent(TEST_ROOM.agentName);
-      await setDoc(doc(db, "mesas", TEST_ROOM.id, "agentes", sampleAgent.id), sampleAgent);
-
-      document.getElementById("gateRoomId").value = TEST_ROOM.id;
-      document.getElementById("gateRoomPass").value = TEST_ROOM.pass;
-      showRoleScreen(TEST_ROOM.id, pHash);
-    } catch (err) {
-      const errCode = formatErrorName(err, "ERR_SEED_TEST_ROOM");
-      let friendly = "Falha ao criar a mesa de teste no Firestore.";
-      if (err?.code === "permission-denied") {
-        friendly = "O Firestore bloqueou a gravação da mesa teste. Atualize as Security Rules no console do Firebase.";
-      }
-      showGateError(friendly, errCode);
-    } finally {
-      btn.disabled = false;
-    }
-  };
-
-  window.selectRole = (role) => {
-    userRole = role;
-    localStorage.setItem("ordem_user_role", role);
-    openWorkspace();
-  };
-
-  window.switchRole = () => {
-    if (!roomId) return;
-    showRoleScreen(roomId, localStorage.getItem("ordem_room_pass_hash") || "");
-  };
-
-  function applyRolePermissions() {
-    const gm = isGM();
-    const badge = document.getElementById("currentRoleBadge");
-    badge.textContent = gm ? "Mestre" : "Jogador";
-    badge.className = gm ? "role-badge-gm" : "role-badge-player";
-
-    document.getElementById("gmTabBtn").style.display = gm ? "inline-flex" : "none";
-    document.getElementById("exportBtn").style.display = gm ? "inline-flex" : "none";
-    document.getElementById("importBtn").style.display = gm ? "inline-flex" : "none";
-    document.getElementById("clearLogBtn").style.display = gm ? "inline-flex" : "none";
-    document.getElementById("rollPanelTitle").textContent = gm ? "Rolagens da Mesa" : "Minhas Rolagens";
-
-    const activeTab = document.querySelector(".tab-pane.active");
-    if (!gm && activeTab && activeTab.id === "tab_gm") {
-      switchTab("skills");
-    }
-  }
-
-  function openWorkspace() {
-    applyRolePermissions();
-    document.getElementById("activeRoomLabel").textContent = roomId;
-    hideAllScreens();
-    document.getElementById("workspace").classList.add("active");
-    startListeners();
-  }
-
-  window.submitGate = async (ev) => {
-    if (ev && ev.preventDefault) ev.preventDefault();
-    if (!db) {
-      showGateError("Não foi possível inicializar o banco de dados Firestore.", initError || "ERR_FIRESTORE_INIT");
-      return;
-    }
-
-    const rawId = document.getElementById("gateRoomId").value;
-    const cleanId = sanitizeId(rawId);
-    const pass = document.getElementById("gateRoomPass").value;
-    const passConfirm = document.getElementById("gateRoomPassConfirm").value;
-
-    if (!cleanId || cleanId.length < 2) {
-      showGateError("O ID da mesa deve ter pelo menos 2 caracteres válidos.", "ERR_INVALID_ROOM_ID");
-      return;
-    }
-    if (!pass || pass.length < 3) {
-      showGateError("A senha precisa ter pelo menos 3 caracteres.", "ERR_WEAK_PASSWORD");
-      return;
-    }
-
-    const btn = document.getElementById("gateSubmitBtn");
-    btn.disabled = true;
-    clearGateError();
-
-    try {
-      const metaRef = doc(db, "mesas", cleanId, "meta", "acesso");
-      const metaSnap = await getDoc(metaRef);
-      const pHash = await hashPassword(pass);
-
-      if (gateMode === "create") {
-        if (pass !== passConfirm) {
-          showGateError("As senhas digitadas não coincidem.", "ERR_PASSWORD_MISMATCH");
-          return;
-        }
-        if (metaSnap.exists()) {
-          showGateError(`Já existe uma mesa com o ID "${cleanId}". Mude para "Entrar em Mesa" ou escolha outro ID.`, "ERR_ROOM_ALREADY_EXISTS");
-          return;
-        }
-        await setDoc(metaRef, { passHash: pHash, createdAt: Date.now() });
-        showRoleScreen(cleanId, pHash);
-      } else {
-        if (!metaSnap.exists()) {
-          showGateError(`Mesa "${cleanId}" não encontrada. Clique em "Preparar Mesa Teste" para criar "preparados" ou troque para "Criar Mesa".`, "ERR_ROOM_NOT_FOUND");
-          return;
-        }
-        const storedHash = metaSnap.data()?.passHash;
-        if (!storedHash || storedHash !== pHash) {
-          showGateError("Senha incorreta para esta mesa.", "ERR_WRONG_PASSWORD");
-          return;
-        }
-        showRoleScreen(cleanId, pHash);
-      }
-    } catch (err) {
-      const errCode = formatErrorName(err, "ERR_FIRESTORE_ACCESS");
-      let friendly = "Falha ao consultar ou gravar os dados da mesa no Firestore.";
-      if (err?.code === "permission-denied") {
-        friendly = "Acesso negado pelas regras de segurança do Firestore. Verifique as Security Rules do projeto.";
-      } else if (err?.code === "unavailable") {
-        friendly = "Serviço indisponível ou sem conexão com a internet.";
-      }
-      showGateError(friendly, errCode);
-    } finally {
-      btn.disabled = false;
-    }
-  };
-
-  window.leaveRoom = (reasonMsg = "", reasonCode = "") => {
-    clearSubs();
-    localStorage.removeItem("ordem_room_id");
-    localStorage.removeItem("ordem_room_pass_hash");
-    localStorage.removeItem("ordem_user_role");
-    roomId = null; userRole = null; agents = []; combatants = [];
-    hideAllScreens();
-    document.getElementById("gateScreen").style.display = "flex";
-    document.getElementById("gateRoomPass").value = "";
-    document.getElementById("gateRoomPassConfirm").value = "";
-    setGateMode("enter");
-    if (reasonMsg) {
-      showGateError(reasonMsg, reasonCode || "ERR_SESSION_RESET");
-    }
-  };
-
-  function startListeners() {
-    clearSubs();
-    setStatus("connecting", "Conectando");
-
-    try {
-      const unsubAgents = onSnapshot(collection(db, "mesas", roomId, "agentes"), async (snap) => {
-        setStatus("online", "Online");
-        const list = [];
-        snap.forEach(d => list.push(d.data()));
-        list.sort((a, b) => (a.name || "").localeCompare(b.name || ""));
-
-        if (list.length === 0) {
-          const first = defaultAgent("Agente 01");
-          agents = [first]; activeId = first.id;
-          localStorage.setItem("ordem_active_agent", activeId);
-          renderAll(true); await saveAgentToCloud(first);
-          return;
-        }
-
-        agents = list;
-        if (!activeId || !agents.find(a => a.id === activeId)) {
-          activeId = agents[0].id;
-          localStorage.setItem("ordem_active_agent", activeId);
-        }
-        renderAll(false);
-      }, (err) => { setStatus("error", formatErrorName(err, "ERR_AGENTS_STREAM")); console.error(err); });
-      unsubs.push(unsubAgents);
-
-      if (isGM()) {
-        const unsubCombat = onSnapshot(doc(db, "mesas", roomId, "estado", "combate"), (snap) => {
-          combatants = snap.exists() ? (snap.data()?.list || []) : [];
-          renderGM(false);
-        }, (err) => console.error(err));
-        unsubs.push(unsubCombat);
-      }
-
-      const qRolls = query(collection(db, "mesas", roomId, "rolagens"), orderBy("ts", "desc"), limit(50));
-      const unsubRolls = onSnapshot(qRolls, (snap) => {
-        const log = document.getElementById("diceLog");
-        if (!log) return;
-        log.innerHTML = "";
-        const gm = isGM();
-        const myAgentId = activeId;
-
-        snap.forEach(d => {
-          const r = d.data() || {};
-          if (!gm) {
-            const isMine = r.role === "player" && (r.agentId === myAgentId || (!r.agentId && activeAgent() && r.author === activeAgent().name));
-            if (!isMine) return;
-          }
-
-          const card = document.createElement("div");
-          card.className = "log-card" + (r.crit ? " crit" : "") + (r.fumble ? " fumble" : "");
-          card.innerHTML = `
-            <div class="log-meta"><span>${r.author || "Agente"}</span><span class="mono">${r.time || ""}</span></div>
-            <div class="log-action">${r.label || "Rolagem"}</div>
-            <div class="log-value mono">${r.total ?? 0}</div>
-            <div class="log-formula mono">${r.detail || ""}</div>
-          `;
-          log.appendChild(card);
-        });
-      }, (err) => console.error(err));
-      unsubs.push(unsubRolls);
-    } catch (e) { setStatus("error", formatErrorName(e, "ERR_CONN")); }
-  }
-
-  window.createAgent = async () => {
-    const name = prompt("Nome do novo personagem:", `Agente ${agents.length + 1}`);
-    if (!name) return;
-    const ag = defaultAgent(name.trim());
-    agents.push(ag); activeId = ag.id;
-    localStorage.setItem("ordem_active_agent", activeId);
-    renderAll(true); await saveAgentToCloud(ag);
-  };
-
-  window.selectAgent = (id) => { activeId = id; localStorage.setItem("ordem_active_agent", activeId); renderAll(true); };
-
-  window.deleteAgent = async (ev, id) => {
-    ev.stopPropagation();
-    if (agents.length <= 1) return alert("A mesa precisa ter pelo menos um personagem.");
-    if (!confirm("Remover este personagem da mesa?")) return;
-    agents = agents.filter(a => a.id !== id);
-    if (activeId === id) activeId = agents[0].id;
-    renderAll(true);
-    if (db && roomId) { try { await deleteDoc(doc(db, "mesas", roomId, "agentes", id)); } catch (_) {} }
-  };
-
-  window.updateField = async (key, val) => { const ag = activeAgent(); if (!ag) return; ag[key] = val; renderAgentList(); await saveAgentToCloud(ag); };
-  window.updateAttr = async (attr, val) => { const ag = activeAgent(); if (!ag) return; ag.attrs[attr] = Math.max(0, Number(val) || 0); await saveAgentToCloud(ag); };
-  window.updateVital = async (key, val) => { const ag = activeAgent(); if (!ag) return; ag[key] = Number(val) || 0; renderVitals(ag); await saveAgentToCloud(ag); };
-  window.modVital = async (type, delta) => { const ag = activeAgent(); if (!ag) return; ag[type + "Cur"] = Math.max(0, (Number(ag[type + "Cur"]) || 0) + delta); renderVitals(ag); await saveAgentToCloud(ag); };
-  window.updateSkill = async (name, field, val) => { const ag = activeAgent(); if (!ag) return; ag.skills[name][field] = val; renderSkills(ag); await saveAgentToCloud(ag); };
-  window.editList = async (listName, idx, field, val) => { const ag = activeAgent(); if (!ag) return; ag[listName][idx][field] = val; await saveAgentToCloud(ag); };
-  window.removeList = async (listName, idx) => { const ag = activeAgent(); if (!ag) return; ag[listName].splice(idx, 1); renderAll(true); await saveAgentToCloud(ag); };
-  window.addWeapon = async () => { const ag = activeAgent(); if (!ag) return; ag.weapons.push({ name: "Nova Arma", skill: "Luta", damage: "1d8", crit: "20/x2", type: "Impacto" }); renderAll(true); await saveAgentToCloud(ag); };
-  window.addRitual = async () => { const ag = activeAgent(); if (!ag) return; ag.rituals.push({ name: "Novo Ritual", element: "Sangue", circle: "1º", cost: "1 PE", exec: "Padrão", range: "Curto", desc: "" }); renderAll(true); await saveAgentToCloud(ag); };
-  window.addPower = async () => { const ag = activeAgent(); if (!ag) return; ag.powers.push({ name: "Novo Poder", source: "Classe", desc: "" }); renderAll(true); await saveAgentToCloud(ag); };
-  window.addItem = async () => { const ag = activeAgent(); if (!ag) return; ag.inventory.push({ name: "Novo Item", cat: "I", spaces: 1, desc: "" }); renderAll(true); await saveAgentToCloud(ag); };
-
-  window.addCombatant = async () => { if (!isGM()) return; combatants.push({ name: "Ameaça", init: 10, pvCur: 40, pvMax: 40, def: 15, notes: "" }); renderGM(true); await saveCombatantsToCloud(); };
-  window.editCombatant = async (idx, field, val) => { if (!isGM()) return; combatants[idx][field] = val; await saveCombatantsToCloud(); };
-  window.removeCombatant = async (idx) => { if (!isGM()) return; combatants.splice(idx, 1); renderGM(true); await saveCombatantsToCloud(); };
-  window.sortInitiative = async () => { if (!isGM()) return; combatants.sort((a, b) => (Number(b.init) || 0) - (Number(a.init) || 0)); renderGM(true); await saveCombatantsToCloud(); };
-
-  async function publishRoll(label, total, detail, crit = false, fumble = false) {
-    const ag = activeAgent();
-    const entry = {
-      author: isGM() ? `Mestre (${ag ? ag.name : "Mesa"})` : (ag ? ag.name : "Jogador"),
-      agentId: ag ? ag.id : null,
-      role: userRole || "player",
-      label, total, detail, crit, fumble,
-      time: new Date().toTimeString().slice(0, 5),
-      ts: Date.now()
-    };
-    if (db && roomId) {
-      try {
-        await addDoc(collection(db, "mesas", roomId, "rolagens"), entry);
-        setStatus("online", "Sincronizado");
-      } catch (e) { setStatus("error", formatErrorName(e, "ERR_ROLL")); }
-    }
-  }
-
-  window.rollAttribute = async (attr) => {
-    const ag = activeAgent() || { attrs: { AGI: 1, FOR: 1, INT: 1, PRE: 1, VIG: 1 }, name: "Agente" };
-    const count = Number(ag.attrs[attr]) || 0;
-    const diceCount = count === 0 ? 2 : count;
-    const rolls = Array.from({ length: diceCount }, () => Math.floor(Math.random() * 20) + 1);
-    const chosen = count === 0 ? Math.min(...rolls) : Math.max(...rolls);
-    await publishRoll(`Atributo ${attr}`, chosen, `[${rolls.join(", ")}]`, chosen === 20, chosen === 1);
-  };
-
-  window.rollSkill = async (skillName) => {
-    const ag = activeAgent() || { attrs: { AGI: 1, FOR: 1, INT: 1, PRE: 1, VIG: 1 }, skills: {}, name: "Agente" };
-    const sk = ag.skills[skillName] || { attr: "AGI", train: 0, bonus: 0 };
-    const count = Number(ag.attrs
+        <div class="selector-bar">
+          <label for="ritualCatalogSelect">Catálogo:</label>
+          <select id="ritualCatalogSelect" style="min-width:230px;" onchange="
