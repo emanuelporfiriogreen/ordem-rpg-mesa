@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="google" content="notranslate">
+<link rel="icon" href="data:,">
 <title>O.R.D.E.M. // Terminal de Operações v0.9</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -215,6 +216,7 @@
     border-radius: 8px;
     font-size: 0.8rem;
     line-height: 1.4;
+    word-break: break-word;
   }
 
   .gate-alert.err {
@@ -1022,4 +1024,193 @@
 
         <div class="selector-bar">
           <label for="ritualCatalogSelect">Catálogo:</label>
-          <select id="ritualCatalogSelect" style="min-width:230px;" onchange="
+          <select id="ritualCatalogSelect" style="min-width:230px;" onchange="syncRitualPreview()"></select>
+          <span class="crit-pill mono" id="ritualCatalogInfo">Sangue • 1 PE</span>
+          <button type="button" class="btn btn-sm btn-crimson" onclick="addRitualFromCatalog()">Adicionar Ritual</button>
+        </div>
+
+        <div class="selector-bar">
+          <label for="selectedRitualRoll">Ritual:</label>
+          <select id="selectedRitualRoll" style="min-width:190px;" onchange="onSelectRitualChange()"></select>
+          <button type="button" class="btn btn-sm" onclick="rollSelectedRitualSkill()">Acertar (Ocultismo)</button>
+          <input type="text" class="mono" id="ritualDamageFormula" placeholder="Dano (ex: 3d6)" style="width:125px;">
+          <button type="button" class="btn btn-sm btn-crimson" onclick="rollSelectedRitualDamage()">Dano Ritual</button>
+        </div>
+
+        <div class="stack" id="ritualsContainer"></div>
+      </section>
+
+      <!-- ABA 4: HABILIDADES -->
+      <section class="tab-pane panel" id="tab_powers">
+        <div class="panel-header">
+          <span class="panel-title">Poderes & Habilidades</span>
+          <button type="button" class="btn btn-sm btn-crimson" onclick="addPower()">+ Nova Habilidade</button>
+        </div>
+        <div class="stack" id="powersContainer"></div>
+      </section>
+
+      <!-- ABA 5: INVENTÁRIO & NOTAS -->
+      <section class="tab-pane panel" id="tab_inventory">
+        <div class="panel-header">
+          <span class="panel-title">Inventário (<span class="mono" id="loadSummary">0 / 10</span> espaços)</span>
+          <button type="button" class="btn btn-sm btn-crimson" onclick="addItem()">+ Novo Item</button>
+        </div>
+        <div class="stack" id="inventoryContainer"></div>
+        <div class="field" style="margin-top:16px;">
+          <label for="f_notes">Anotações & Pistas</label>
+          <textarea id="f_notes" rows="6" onchange="updateField('notes', this.value)"></textarea>
+        </div>
+      </section>
+
+      <!-- ABA 6: MESTRE -->
+      <section class="tab-pane panel" id="tab_gm">
+        <div class="panel-header">
+          <span class="panel-title">Iniciativa & Ameaças</span>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn btn-sm" onclick="sortInitiative()">Ordenar Iniciativa</button>
+            <button type="button" class="btn btn-sm btn-crimson" onclick="addCombatant()">+ Adicionar</button>
+          </div>
+        </div>
+        <div class="stack" id="gmContainer"></div>
+      </section>
+    </main>
+
+    <!-- LOG DE ROLAGENS -->
+    <aside class="roll-drawer">
+      <div class="panel-header" style="margin-bottom:0;">
+        <span class="panel-title" id="rollPanelTitle">Rolagens ao Vivo</span>
+        <button type="button" class="btn btn-sm" id="clearLogBtn" onclick="clearLog()">Limpar</button>
+      </div>
+      <div class="dice-grid">
+        <button type="button" class="btn btn-sm mono" onclick="rollCustom(1, 20)">d20</button>
+        <button type="button" class="btn btn-sm mono" onclick="rollCustom(1, 12)">d12</button>
+        <button type="button" class="btn btn-sm mono" onclick="rollCustom(1, 10)">d10</button>
+        <button type="button" class="btn btn-sm mono" onclick="rollCustom(1, 8)">d8</button>
+        <button type="button" class="btn btn-sm mono" onclick="rollCustom(1, 6)">d6</button>
+        <button type="button" class="btn btn-sm mono" onclick="rollCustom(1, 4)">d4</button>
+        <button type="button" class="btn btn-sm mono" onclick="rollCustom(1, 100)">d100</button>
+        <button type="button" class="btn btn-sm" onclick="promptFormula()">Livre</button>
+      </div>
+      <div class="log-stream" id="diceLog"></div>
+    </aside>
+  </div>
+
+<script>
+  // Garantia imediata caso o módulo do Firebase falhe/demore no navegador
+  window.__gateFallbackAlert = function(msg, type) {
+    const el = document.getElementById("gateAlert");
+    if (!el) return;
+    el.className = "gate-alert " + (type || "err");
+    el.textContent = msg;
+  };
+</script>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getFirestore, doc, getDoc, collection, onSnapshot, setDoc, deleteDoc, addDoc, getDocs, query, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDTz1zlEkmChRJjYWo_Evy9TWLJPEviNx0",
+    authDomain: "ordem-rpg-mesa-20165.firebaseapp.com",
+    projectId: "ordem-rpg-mesa-20165",
+    storageBucket: "ordem-rpg-mesa-20165.firebasestorage.app",
+    messagingSenderId: "841807231156",
+    appId: "1:841807231156:web:89857cb14c9a6a85d4ffe1",
+    measurementId: "G-WNVQWZ0G8G"
+  };
+
+  const TEST_ROOM = { id: "preparados", pass: "simmestre", agentName: "Agente Teste" };
+
+  const SKILL_DEFS = [
+    { name: "Acrobacia", attr: "AGI" }, { name: "Adestramento", attr: "PRE" },
+    { name: "Artes", attr: "PRE" }, { name: "Atletismo", attr: "FOR" },
+    { name: "Atualidades", attr: "INT" }, { name: "Ciências", attr: "INT" },
+    { name: "Crime", attr: "AGI" }, { name: "Diplomacia", attr: "PRE" },
+    { name: "Enganação", attr: "PRE" }, { name: "Fortitude", attr: "VIG" },
+    { name: "Furtividade", attr: "AGI" }, { name: "Iniciativa", attr: "AGI" },
+    { name: "Intimidação", attr: "PRE" }, { name: "Intuição", attr: "PRE" },
+    { name: "Investigação", attr: "INT" }, { name: "Luta", attr: "FOR" },
+    { name: "Medicina", attr: "INT" }, { name: "Ocultismo", attr: "INT" },
+    { name: "Percepção", attr: "PRE" }, { name: "Pilotagem", attr: "AGI" },
+    { name: "Pontaria", attr: "AGI" }, { name: "Profissão", attr: "INT" },
+    { name: "Reflexos", attr: "AGI" }, { name: "Religião", attr: "PRE" },
+    { name: "Sobrevivência", attr: "INT" }, { name: "Tática", attr: "INT" },
+    { name: "Tecnologia", attr: "INT" }, { name: "Vontade", attr: "PRE" }
+  ];
+
+  const ORIGINS_CATALOG = [
+    { name: "", skills: [], power: "", desc: "Nenhuma origem selecionada." },
+    { name: "Acadêmico", skills: ["Ciências", "Investigação"], power: "Saber é Poder", desc: "Ao fazer teste usando INT, pode gastar 2 PE para receber +5." },
+    { name: "Agente de Saúde", skills: ["Intuição", "Medicina"], power: "Técnica Medicinal", desc: "Ao curar um personagem, soma seu INT nos PV curados." },
+    { name: "Amnésico", skills: [], power: "Vislumbres do Passado", desc: "Uma vez por cena, pode gastar 1 PE para +5 em teste de INT/PRE." },
+    { name: "Artista", skills: ["Artes", "Enganação"], power: "Magnum Opus", desc: "Você é famoso por sua obra e recebe +5 em Diplomacia/Enganação com fãs." },
+    { name: "Atleta", skills: ["Acrobacia", "Atletismo"], power: "110%", desc: "Em teste de perícia física (FOR/AGI), gasta 2 PE para receber +5." },
+    { name: "Chef", skills: ["Fortitude", "Profissão"], power: "Ingrediente Secreto", desc: "Pode preparar refeição especial em cena de interlúdio." },
+    { name: "Criminoso", skills: ["Crime", "Furtividade"], power: "O Crime Compensa", desc: "Ao fim de uma missão, escolhe um item extra de categoria menor." },
+    { name: "Cultista Arrependido", skills: ["Ocultismo", "Religião"], power: "Traços do Outro Lado", desc: "Começa com um poder paranormal, mas com metade da Sanidade inicial." },
+    { name: "Desgarrado", skills: ["Fortitude", "Sobrevivência"], power: "Calejado", desc: "Recebe +1 PV a cada 5% de NEX." },
+    { name: "Engenheiro", skills: ["Profissão", "Tecnologia"], power: "Ferramentas Favoritas", desc: "Um item à escolha conta como uma categoria abaixo." },
+    { name: "Executivo", skills: ["Diplomacia", "Profissão"], power: "Processo Otimizado", desc: "Gasta 2 PE em teste de perícia para receber +5." },
+    { name: "Investigador", skills: ["Investigação", "Percepção"], power: "Faro para Pistas", desc: "Uma vez por cena, gasta 1 PE para +5 em teste para procurar pistas." },
+    { name: "Lutador", skills: ["Luta", "Reflexos"], power: "Mão Pesada", desc: "Recebe +2 em rolagens de dano com ataques corpo a corpo." },
+    { name: "Magnata", skills: ["Diplomacia", "Pilotagem"], power: "Patrocinador da Ordem", desc: "Seu limite de crédito é sempre considerado uma categoria acima." },
+    { name: "Mercenário", skills: ["Iniciativa", "Intimidação"], power: "Posição de Combate", desc: "No primeiro turno de combate, gasta 2 PE para uma ação de movimento extra." },
+    { name: "Militar", skills: ["Pontaria", "Tática"], power: "Para Bellum", desc: "Recebe +2 em rolagens de dano com armas de fogo." },
+    { name: "Operário", skills: ["Fortitude", "Profissão"], power: "Ferramenta de Trabalho", desc: "Escolhe uma arma simples/tática como ferramenta (+1 acerto e dano)." },
+    { name: "Policial", skills: ["Percepção", "Pontaria"], power: "Patrulha", desc: "Recebe +2 em Defesa." },
+    { name: "Religioso", skills: ["Religião", "Vontade"], power: "Acalentar", desc: "Recebe +5 em Religião para acalmar e soma +1d6 na cura de Sanidade." },
+    { name: "Servidor Público", skills: ["Intuição", "Vontade"], power: "Espírito Cívico", desc: "Ao ajudar um aliado, gasta 1 PE para aumentar o bônus em +2." },
+    { name: "Teórico da Conspiração", skills: ["Investigação", "Ocultismo"], power: "Eu Já Sabia", desc: "Ganha resistência a dano mental igual ao seu INT." },
+    { name: "T.I.", skills: ["Investigação", "Tecnologia"], power: "Motor de Busca", desc: "Com acesso à internet, gasta 2 PE para substituir teste por Tecnologia." },
+    { name: "Trabalhador Rural", skills: ["Adestramento", "Sobrevivência"], power: "Desbravador", desc: "Não sofre penalidade em terreno difícil e gasta 2 PE para +5 em Adestramento/Sobrevivência." },
+    { name: "Trambiqueiro", skills: ["Crime", "Enganação"], power: "Impostor", desc: "Uma vez por cena, gasta 2 PE para substituir teste de perícia por Enganação." },
+    { name: "Universitário", skills: ["Atualidades", "Investigação"], power: "Dedicação", desc: "Recebe +1 PE permanente e +1 no limite de PE por turno." },
+    { name: "Vítima", skills: ["Reflexos", "Vontade"], power: "Cicatrizes Psicológicas", desc: "Recebe +1 Sanidade a cada 5% de NEX." }
+  ];
+
+  const WEAPON_CATALOG = [
+    { tier: "Simples", name: "Faca", formula: "1d4", critRange: 19, critMult: 2, type: "Corte", skill: "Luta" },
+    { tier: "Simples", name: "Martelo", formula: "1d6", critRange: 20, critMult: 2, type: "Impacto", skill: "Luta" },
+    { tier: "Simples", name: "Punhal", formula: "1d4", critRange: 19, critMult: 3, type: "Perfuração", skill: "Luta" },
+    { tier: "Simples", name: "Bastão", formula: "1d6", critRange: 20, critMult: 2, type: "Impacto", skill: "Luta" },
+    { tier: "Simples", name: "Machete", formula: "1d6", critRange: 19, critMult: 2, type: "Corte", skill: "Luta" },
+    { tier: "Simples", name: "Lança", formula: "1d6", critRange: 20, critMult: 2, type: "Perfuração", skill: "Luta" },
+    { tier: "Simples", name: "Cajado", formula: "1d6", critRange: 20, critMult: 2, type: "Impacto", skill: "Luta" },
+    { tier: "Simples", name: "Arco", formula: "1d6", critRange: 20, critMult: 3, type: "Perfuração", skill: "Pontaria" },
+    { tier: "Simples", name: "Besta", formula: "1d8", critRange: 19, critMult: 2, type: "Perfuração", skill: "Pontaria" },
+    { tier: "Simples", name: "Estilingue", formula: "1d4", critRange: 20, critMult: 2, type: "Impacto", skill: "Pontaria" },
+    { tier: "Simples", name: "Pistola", formula: "1d12", critRange: 18, critMult: 2, type: "Balístico", skill: "Pontaria" },
+    { tier: "Simples", name: "Revólver", formula: "2d6", critRange: 19, critMult: 3, type: "Balístico", skill: "Pontaria" },
+    { tier: "Simples", name: "Fuzil de Caça", formula: "2d8", critRange: 19, critMult: 3, type: "Balístico", skill: "Pontaria" },
+    { tier: "Tática", name: "Machadinha", formula: "1d6", critRange: 20, critMult: 3, type: "Corte", skill: "Luta" },
+    { tier: "Tática", name: "Nunchaku", formula: "1d8", critRange: 20, critMult: 2, type: "Impacto", skill: "Luta" },
+    { tier: "Tática", name: "Corrente", formula: "1d8", critRange: 20, critMult: 2, type: "Impacto", skill: "Luta" },
+    { tier: "Tática", name: "Espada", formula: "1d8", critRange: 19, critMult: 2, type: "Corte", skill: "Luta" },
+    { tier: "Tática", name: "Florete", formula: "1d6", critRange: 18, critMult: 2, type: "Perfuração", skill: "Luta" },
+    { tier: "Tática", name: "Machado", formula: "1d8", critRange: 20, critMult: 3, type: "Corte", skill: "Luta" },
+    { tier: "Tática", name: "Maça", formula: "2d4", critRange: 20, critMult: 2, type: "Impacto", skill: "Luta" },
+    { tier: "Tática", name: "Acha", formula: "1d12", critRange: 20, critMult: 3, type: "Corte", skill: "Luta" },
+    { tier: "Tática", name: "Gadanho", formula: "2d4", critRange: 20, critMult: 4, type: "Corte", skill: "Luta" },
+    { tier: "Tática", name: "Katana", formula: "1d10", critRange: 19, critMult: 2, type: "Corte", skill: "Luta" },
+    { tier: "Tática", name: "Marreta", formula: "3d4", critRange: 20, critMult: 2, type: "Impacto", skill: "Luta" },
+    { tier: "Tática", name: "Montante", formula: "2d6", critRange: 19, critMult: 2, type: "Corte", skill: "Luta" },
+    { tier: "Tática", name: "Motoserra", formula: "3d6", critRange: 20, critMult: 2, type: "Corte", skill: "Luta" },
+    { tier: "Tática", name: "Arco Composto", formula: "1d10", critRange: 20, critMult: 3, type: "Perfuração", skill: "Pontaria" },
+    { tier: "Tática", name: "Balestra", formula: "1d12", critRange: 19, critMult: 2, type: "Perfuração", skill: "Pontaria" },
+    { tier: "Tática", name: "Submetralhadora", formula: "2d6", critRange: 19, critMult: 3, type: "Balístico", skill: "Pontaria" },
+    { tier: "Tática", name: "Espingarda", formula: "4d6", critRange: 20, critMult: 3, type: "Balístico", skill: "Pontaria" },
+    { tier: "Tática", name: "Fuzil de Assalto", formula: "2d10", critRange: 19, critMult: 3, type: "Balístico", skill: "Pontaria" },
+    { tier: "Tática", name: "Fuzil de Precisão", formula: "2d10", critRange: 19, critMult: 3, type: "Balístico", skill: "Pontaria" },
+    { tier: "Pesada", name: "Bazuca", formula: "10d8", critRange: 20, critMult: 2, type: "Impacto", skill: "Pontaria" },
+    { tier: "Pesada", name: "Lança-Chamas", formula: "6d6", critRange: 20, critMult: 2, type: "Fogo", skill: "Pontaria" },
+    { tier: "Pesada", name: "Metralhadora", formula: "2d12", critRange: 19, critMult: 3, type: "Balístico", skill: "Pontaria" }
+  ];
+
+  const RITUAL_CATALOG = [
+    { circle: "1º", name: "Amaldiçoar Arma", element: "Sangue", cost: "1 PE", exec: "Padrão", range: "Toque", damage: "1d6", desc: "Imbui uma arma com elemento (+1d6 de dano)." },
+    { circle: "1º", name: "Armadura de Sangue", element: "Sangue", cost: "1 PE", exec: "Padrão", range: "Pessoal", damage: "", desc: "Recebe +5 em Defesa até o fim da cena." },
+    { circle: "1º", name: "Corpo Adaptado", element: "Sangue", cost: "1 PE", exec: "Padrão", range: "Toque", damage: "", desc: "Torna o alvo imune a calor/frio extremos e asfixia." },
+    { circle: "1º", name: "Distorcer Aparência", element: "Sangue", cost: "1 PE", exec: "Padrão", range: "Pessoal", damage: "", desc: "Altera aparência e concede +10 em Enganação." },
+    { circle: "1º", name: "Fortalecimento Sensorial", element: "Sangue", cost: "1 PE", exec: "Padrão", range: "Pessoal", damage: "", desc: "Recebe +1d20 em Investigação, Luta, Percepção e Pontaria." },
+    { circle: "1º", name: "Ódio Incontrolável", element: "Sangue", cost: "1 PE", exec: "Padrão", range: "Toque", damage: "", desc: "Concede +2 em acerto/dano corpo a corpo e RD 5." },
+    { circle: "1º", name: "Cicatrização", element: "Morte", cost: "1 PE", exec: "Padrão", range: "Toque", damage: "3d8+3", desc: "
