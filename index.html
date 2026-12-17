@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="google" content="notranslate">
-<title>O.R.D.E.M. // Terminal de Operações v1.1</title>
+<title>O.R.D.E.M. // Terminal de Operações v1.2</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
@@ -142,6 +142,40 @@
     border: 1px solid var(--line-strong);
   }
 
+  .gate-error-box {
+    display: none;
+    flex-direction: column;
+    gap: 6px;
+    padding: 12px 14px;
+    border-radius: 9px;
+    background: rgba(239, 68, 68, 0.14);
+    border: 1px solid rgba(239, 68, 68, 0.55);
+    color: #f87171;
+  }
+
+  .gate-error-box.visible {
+    display: flex;
+  }
+
+  .gate-error-title {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #ef4444;
+    line-height: 1.4;
+  }
+
+  .gate-error-code {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #fca5a5;
+    background: rgba(127, 29, 29, 0.45);
+    border: 1px solid rgba(239, 68, 68, 0.35);
+    padding: 4px 8px;
+    border-radius: 6px;
+    align-self: flex-start;
+    word-break: break-word;
+  }
+
   .role-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -189,21 +223,6 @@
     border-radius: 4px;
     background: var(--crimson-bg);
     color: var(--crimson-bright);
-  }
-
-  .gate-alert {
-    display: none;
-    padding: 10px 12px;
-    border-radius: 8px;
-    font-size: 0.8rem;
-    line-height: 1.4;
-  }
-
-  .gate-alert.err {
-    display: block;
-    background: rgba(239, 68, 68, 0.12);
-    border: 1px solid rgba(239, 68, 68, 0.38);
-    color: #fca5a5;
   }
 
   .workspace {
@@ -585,11 +604,14 @@
           <input type="password" id="gateRoomPassConfirm" placeholder="Repita a senha para criar">
         </div>
 
-        <div class="gate-alert" id="gateAlert"></div>
-
         <button type="submit" class="btn btn-crimson" id="gateSubmitBtn" style="padding:11px 14px; margin-top:4px;">
           Continuar
         </button>
+
+        <div class="gate-error-box" id="gateErrBox" role="alert" aria-live="polite">
+          <div class="gate-error-title" id="gateErrMsg"></div>
+          <div class="gate-error-code mono" id="gateErrCode"></div>
+        </div>
       </form>
     </div>
   </section>
@@ -731,4 +753,291 @@
               <button type="button" class="attr-roll" onclick="rollAttribute('VIG')">Rolar VIG</button>
             </div>
             <div class="attr-tile">
-              <span class="attr-label" style="cursor:default
+              <span class="attr-label" style="cursor:default;">PE / TURNO</span>
+              <input type="number" class="mono" id="f_peTurn" min="1" max="20" onchange="updateField('peTurn', Number(this.value))">
+              <span class="panel-hint">Limite</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title">Status Vitais & Defesas</span>
+          </div>
+          <div class="vitals-grid">
+            <div class="vital-card">
+              <div class="vital-top">
+                <span style="color:var(--pv)">PONTOS DE VIDA</span>
+                <span class="tag-warn" id="badge_pv">MACHUCADO</span>
+              </div>
+              <div class="meter"><div class="meter-bar" id="bar_pv" style="background:var(--pv); width:100%;"></div></div>
+              <div class="vital-actions">
+                <button type="button" class="btn btn-sm mono" onclick="modVital('pv', -1)">-1</button>
+                <div class="vital-nums mono">
+                  <input type="number" id="v_pvCur" onchange="updateVital('pvCur', this.value)">
+                  <span>/</span>
+                  <input type="number" id="v_pvMax" onchange="updateVital('pvMax', this.value)">
+                </div>
+                <button type="button" class="btn btn-sm mono" onclick="modVital('pv', 1)">+1</button>
+              </div>
+            </div>
+
+            <div class="vital-card">
+              <div class="vital-top">
+                <span style="color:var(--pe)">ESFORÇO (PE)</span>
+                <span class="tag-warn" id="badge_pe" style="background:rgba(245,158,11,0.18); color:#fcd34d;">EXAUSTO</span>
+              </div>
+              <div class="meter"><div class="meter-bar" id="bar_pe" style="background:var(--pe); width:100%;"></div></div>
+              <div class="vital-actions">
+                <button type="button" class="btn btn-sm mono" onclick="modVital('pe', -1)">-1</button>
+                <div class="vital-nums mono">
+                  <input type="number" id="v_peCur" onchange="updateVital('peCur', this.value)">
+                  <span>/</span>
+                  <input type="number" id="v_peMax" onchange="updateVital('peMax', this.value)">
+                </div>
+                <button type="button" class="btn btn-sm mono" onclick="modVital('pe', 1)">+1</button>
+              </div>
+            </div>
+
+            <div class="vital-card">
+              <div class="vital-top">
+                <span style="color:var(--san)">SANIDADE</span>
+                <span class="tag-warn" id="badge_san" style="background:rgba(56,189,248,0.18); color:#7dd3fc;">PERTURBADO</span>
+              </div>
+              <div class="meter"><div class="meter-bar" id="bar_san" style="background:var(--san); width:100%;"></div></div>
+              <div class="vital-actions">
+                <button type="button" class="btn btn-sm mono" onclick="modVital('san', -1)">-1</button>
+                <div class="vital-nums mono">
+                  <input type="number" id="v_sanCur" onchange="updateVital('sanCur', this.value)">
+                  <span>/</span>
+                  <input type="number" id="v_sanMax" onchange="updateVital('sanMax', this.value)">
+                </div>
+                <button type="button" class="btn btn-sm mono" onclick="modVital('san', 1)">+1</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="defenses-grid">
+            <div class="field"><label>Defesa</label><input type="number" class="mono" id="f_def" onchange="updateField('def', Number(this.value))"></div>
+            <div class="field"><label>Bloqueio (RD)</label><input type="number" class="mono" id="f_block" onchange="updateField('block', Number(this.value))"></div>
+            <div class="field"><label>Esquiva</label><input type="number" class="mono" id="f_dodge" onchange="updateField('dodge', Number(this.value))"></div>
+            <div class="field"><label>Deslocamento</label><input type="text" class="mono" id="f_move" onchange="updateField('move', this.value)"></div>
+          </div>
+        </div>
+      </section>
+
+      <nav class="tab-strip">
+        <button type="button" class="tab-trigger active" data-tab="skills" onclick="switchTab('skills', this)">Perícias</button>
+        <button type="button" class="tab-trigger" data-tab="combat" onclick="switchTab('combat', this)">Combate</button>
+        <button type="button" class="tab-trigger" data-tab="rituals" onclick="switchTab('rituals', this)">Rituais & Poderes</button>
+        <button type="button" class="tab-trigger" data-tab="inventory" onclick="switchTab('inventory', this)">Inventário & Notas</button>
+        <button type="button" class="tab-trigger" data-tab="gm" id="gmTabBtn" onclick="switchTab('gm', this)" style="margin-left:auto;">Escudo do Mestre</button>
+      </nav>
+
+      <section class="tab-pane active panel" id="tab_skills">
+        <div class="panel-header">
+          <span class="panel-title">Perícias</span>
+          <span class="panel-hint">Clique no nome para rolar</span>
+        </div>
+        <div class="skills-grid" id="skillsContainer"></div>
+      </section>
+
+      <section class="tab-pane panel" id="tab_combat">
+        <div class="panel-header">
+          <span class="panel-title">Armas & Ataques</span>
+          <button type="button" class="btn btn-sm btn-crimson" onclick="addWeapon()">+ Nova Arma</button>
+        </div>
+        <div class="stack" id="weaponsContainer"></div>
+      </section>
+
+      <section class="tab-pane panel" id="tab_rituals">
+        <div class="panel-header">
+          <span class="panel-title">Rituais</span>
+          <button type="button" class="btn btn-sm btn-crimson" onclick="addRitual()">+ Novo Ritual</button>
+        </div>
+        <div class="stack" id="ritualsContainer"></div>
+        <div class="panel-header" style="margin-top:18px;">
+          <span class="panel-title">Poderes & Habilidades</span>
+          <button type="button" class="btn btn-sm" onclick="addPower()">+ Novo Poder</button>
+        </div>
+        <div class="stack" id="powersContainer"></div>
+      </section>
+
+      <section class="tab-pane panel" id="tab_inventory">
+        <div class="panel-header">
+          <span class="panel-title">Inventário (<span class="mono" id="loadSummary">0 / 5</span> espaços)</span>
+          <button type="button" class="btn btn-sm btn-crimson" onclick="addItem()">+ Novo Item</button>
+        </div>
+        <div class="stack" id="inventoryContainer"></div>
+        <div class="field" style="margin-top:16px;">
+          <label for="f_notes">Anotações & Pistas</label>
+          <textarea id="f_notes" rows="6" onchange="updateField('notes', this.value)"></textarea>
+        </div>
+      </section>
+
+      <section class="tab-pane panel" id="tab_gm">
+        <div class="panel-header">
+          <span class="panel-title">Iniciativa & Ameaças</span>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn btn-sm" onclick="sortInitiative()">Ordenar Iniciativa</button>
+            <button type="button" class="btn btn-sm btn-crimson" onclick="addCombatant()">+ Adicionar</button>
+          </div>
+        </div>
+        <div class="stack" id="gmContainer"></div>
+      </section>
+    </main>
+
+    <aside class="roll-drawer">
+      <div class="panel-header" style="margin-bottom:0;">
+        <span class="panel-title" id="rollPanelTitle">Rolagens ao Vivo</span>
+        <button type="button" class="btn btn-sm" id="clearLogBtn" onclick="clearLog()">Limpar</button>
+      </div>
+      <div class="dice-grid">
+        <button type="button" class="btn btn-sm mono" onclick="rollCustom(1, 20)">d20</button>
+        <button type="button" class="btn btn-sm mono" onclick="rollCustom(1, 12)">d12</button>
+        <button type="button" class="btn btn-sm mono" onclick="rollCustom(1, 10)">d10</button>
+        <button type="button" class="btn btn-sm mono" onclick="rollCustom(1, 8)">d8</button>
+        <button type="button" class="btn btn-sm mono" onclick="rollCustom(1, 6)">d6</button>
+        <button type="button" class="btn btn-sm mono" onclick="rollCustom(1, 4)">d4</button>
+        <button type="button" class="btn btn-sm mono" onclick="rollCustom(1, 100)">d100</button>
+        <button type="button" class="btn btn-sm" onclick="promptFormula()">Livre</button>
+      </div>
+      <div class="log-stream" id="diceLog"></div>
+    </aside>
+  </div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getFirestore, doc, getDoc, collection, onSnapshot, setDoc, deleteDoc, addDoc, getDocs, query, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDTz1zlEkmChRJjYWo_Evy9TWLJPEviNx0",
+    authDomain: "ordem-rpg-mesa-20165.firebaseapp.com",
+    projectId: "ordem-rpg-mesa-20165",
+    storageBucket: "ordem-rpg-mesa-20165.firebasestorage.app",
+    messagingSenderId: "841807231156",
+    appId: "1:841807231156:web:89857cb14c9a6a85d4ffe1",
+    measurementId: "G-WNVQWZ0G8G"
+  };
+
+  const SKILL_DEFS = [
+    { name: "Acrobacia", attr: "AGI" }, { name: "Adestramento", attr: "PRE" },
+    { name: "Artes", attr: "PRE" }, { name: "Atletismo", attr: "FOR" },
+    { name: "Atualidades", attr: "INT" }, { name: "Ciências", attr: "INT" },
+    { name: "Crime", attr: "AGI" }, { name: "Diplomacia", attr: "PRE" },
+    { name: "Enganação", attr: "PRE" }, { name: "Fortitude", attr: "VIG" },
+    { name: "Furtividade", attr: "AGI" }, { name: "Iniciativa", attr: "AGI" },
+    { name: "Intimidação", attr: "PRE" }, { name: "Intuição", attr: "PRE" },
+    { name: "Investigação", attr: "INT" }, { name: "Luta", attr: "FOR" },
+    { name: "Medicina", attr: "INT" }, { name: "Ocultismo", attr: "INT" },
+    { name: "Percepção", attr: "PRE" }, { name: "Pilotagem", attr: "AGI" },
+    { name: "Pontaria", attr: "AGI" }, { name: "Profissão", attr: "INT" },
+    { name: "Reflexos", attr: "AGI" }, { name: "Religião", attr: "PRE" },
+    { name: "Sobrevivência", attr: "INT" }, { name: "Tática", attr: "INT" },
+    { name: "Tecnologia", attr: "INT" }, { name: "Vontade", attr: "PRE" }
+  ];
+
+  let db = null;
+  let initError = null;
+  try {
+    const app = initializeApp(firebaseConfig);
+    db = getFirestore(app);
+  } catch (e) {
+    initError = e;
+    console.error("Erro ao iniciar Firebase:", e);
+  }
+
+  let gateMode = "enter";
+  let roomId = null;
+  let userRole = null;
+  let agents = [];
+  let activeId = localStorage.getItem("ordem_active_agent") || null;
+  let combatants = [];
+  let unsubs = [];
+
+  function isGM() { return userRole === "gm"; }
+
+  function isEditingInside(container) {
+    const active = document.activeElement;
+    return container && active && container.contains(active) &&
+      (active.tagName === "INPUT" || active.tagName === "TEXTAREA" || active.tagName === "SELECT");
+  }
+
+  function setStatus(state, label) {
+    const dot = document.getElementById("statusDot");
+    const text = document.getElementById("statusText");
+    const pill = document.getElementById("statusPill");
+    if (dot) dot.className = "dot" + (state === "online" ? " online" : state === "error" ? " error" : "");
+    if (text) text.textContent = label;
+    if (pill) pill.title = label;
+  }
+
+  function formatErrorName(err, fallbackCode = "ERR_UNKNOWN") {
+    if (!err) return fallbackCode;
+    if (typeof err === "string") return err;
+    if (err.code) return String(err.code);
+    if (err.name && err.name !== "Error") return `${err.name}: ${err.message || fallbackCode}`;
+    return fallbackCode;
+  }
+
+  function showGateError(message, errorObjOrCode = "ERR_ACCESS") {
+    const box = document.getElementById("gateErrBox");
+    const msgEl = document.getElementById("gateErrMsg");
+    const codeEl = document.getElementById("gateErrCode");
+    if (!box || !msgEl || !codeEl) return;
+
+    const codeText = formatErrorName(errorObjOrCode);
+    msgEl.textContent = message;
+    codeEl.textContent = `Erro: ${codeText}`;
+    box.classList.add("visible");
+  }
+
+  function clearGateError() {
+    const box = document.getElementById("gateErrBox");
+    const msgEl = document.getElementById("gateErrMsg");
+    const codeEl = document.getElementById("gateErrCode");
+    if (msgEl) msgEl.textContent = "";
+    if (codeEl) codeEl.textContent = "";
+    if (box) box.classList.remove("visible");
+  }
+
+  function hideAllScreens() {
+    document.getElementById("gateScreen").style.display = "none";
+    document.getElementById("roleScreen").style.display = "none";
+    document.getElementById("workspace").classList.remove("active");
+  }
+
+  window.copyRoomId = async () => {
+    if (!roomId) return;
+    try {
+      await navigator.clipboard.writeText(roomId);
+      const btn = document.getElementById("copyRoomBtn");
+      if (btn) {
+        btn.textContent = "Copiado!";
+        setTimeout(() => { btn.textContent = "Copiar"; }, 1400);
+      }
+    } catch (_) {
+      prompt("Copie o ID da mesa:", roomId);
+    }
+  };
+
+  window.setGateMode = (mode) => {
+    gateMode = mode;
+    clearGateError();
+    document.getElementById("modeEnterBtn").classList.toggle("active", mode === "enter");
+    document.getElementById("modeCreateBtn").classList.toggle("active", mode === "create");
+    document.getElementById("confirmPassWrap").style.display = mode === "create" ? "flex" : "none";
+    document.getElementById("gateRoomPassConfirm").required = mode === "create";
+
+    if (mode === "enter") {
+      document.getElementById("gateTitle").textContent = "Entrar na Mesa";
+      document.getElementById("gateSubtitle").textContent = "Digite o ID e a senha de uma mesa já existente para acessar.";
+      document.getElementById("gateSubmitBtn").textContent = "Continuar";
+    } else {
+      document.getElementById("gateTitle").textContent = "Criar Nova Mesa";
+      document.getElementById("gateSubtitle").textContent = "Escolha um ID único e defina uma senha para proteger a sua mesa.";
+      document.getElementById("gateSubmitBtn").textContent = "Criar Mesa";
+    }
+  };
+
+  function sanitizeId
