@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="google" content="notranslate">
-<title>O.R.D.E.M. // Terminal de Operações v1.0</title>
+<title>O.R.D.E.M. // Terminal de Operações v0.7</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
@@ -70,7 +70,7 @@
 
   .gate-card {
     width: 100%;
-    max-width: 470px;
+    max-width: 450px;
     background: var(--bg-elevated);
     border: 1px solid var(--line);
     border-radius: 14px;
@@ -79,8 +79,6 @@
     display: flex;
     flex-direction: column;
     gap: 18px;
-    max-height: 90vh;
-    overflow-y: auto;
   }
 
   .gate-badge {
@@ -191,45 +189,6 @@
     color: var(--crimson-bright);
   }
 
-  .picker-list {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    max-height: 240px;
-    overflow-y: auto;
-  }
-
-  .picker-item {
-    background: var(--bg-surface);
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    padding: 11px 13px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    cursor: pointer;
-    transition: all 0.14s ease;
-  }
-
-  .picker-item:hover {
-    background: var(--bg-surface-hover);
-    border-color: rgba(225, 29, 72, 0.65);
-  }
-
-  .picker-item strong { display: block; font-size: 0.9rem; color: var(--ink); }
-  .picker-item small { display: block; font-size: 0.73rem; color: var(--ink-muted); margin-top: 2px; }
-
-  .create-inline-box {
-    background: var(--bg-surface);
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    padding: 12px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-
   .gate-alert {
     display: none;
     padding: 10px 12px;
@@ -244,80 +203,6 @@
     border: 1px solid rgba(239, 68, 68, 0.38);
     color: #fca5a5;
   }
-
-  /* MODAL DE ESCOLHA (ARMAS / RITUAIS) */
-  .modal-backdrop {
-    position: fixed;
-    inset: 0;
-    z-index: 1200;
-    background: rgba(0, 0, 0, 0.75);
-    backdrop-filter: blur(4px);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-  }
-
-  .modal-backdrop.open { display: flex; }
-
-  .modal-card {
-    width: 100%;
-    max-width: 680px;
-    max-height: 85vh;
-    background: var(--bg-elevated);
-    border: 1px solid var(--line-strong);
-    border-radius: 14px;
-    padding: 20px;
-    box-shadow: 0 25px 80px rgba(0, 0, 0, 0.85);
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-  }
-
-  .modal-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding-bottom: 10px;
-    border-bottom: 1px solid var(--line);
-  }
-
-  .modal-body {
-    overflow-y: auto;
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
-    gap: 10px;
-    padding-right: 2px;
-  }
-
-  .pick-item {
-    background: var(--bg-surface);
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    padding: 12px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 8px;
-    transition: all 0.14s ease;
-  }
-
-  .pick-item:hover {
-    background: var(--bg-surface-hover);
-    border-color: rgba(225, 29, 72, 0.55);
-  }
-
-  .pick-item-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-  }
-
-  .pick-item strong { font-size: 0.9rem; color: var(--ink); }
-  .pick-item p { font-size: 0.76rem; color: var(--ink-muted); line-height: 1.4; }
-  .pick-meta { display: flex; gap: 6px; flex-wrap: wrap; font-size: 0.7rem; }
 
   .workspace {
     display: none;
@@ -372,7 +257,13 @@
     border-radius: 999px;
   }
 
-  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--warn); }
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--warn);
+  }
+
   .dot.online { background: var(--ok); box-shadow: 0 0 8px rgba(16, 185, 129, 0.6); }
   .dot.error { background: var(--err); box-shadow: 0 0 8px rgba(239, 68, 68, 0.6); }
 
@@ -406,36 +297,36 @@
   .role-badge-gm { color: var(--crimson-bright); font-weight: 700; }
   .role-badge-player { color: var(--san); font-weight: 700; }
 
-  .locked-char-box {
+  .agent-list {
     flex: 1;
     overflow-y: auto;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 7px;
+    padding-right: 2px;
   }
 
-  .locked-char-card {
-    padding: 13px;
-    border-radius: 10px;
-    background: linear-gradient(90deg, rgba(225, 29, 72, 0.16), var(--bg-surface));
-    border: 1px solid rgba(225, 29, 72, 0.65);
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-
-  .locked-char-card strong { font-size: 0.95rem; color: var(--ink); }
-  .locked-char-card small { font-size: 0.74rem; color: var(--ink-muted); }
-
-  .lock-note {
-    font-size: 0.72rem;
-    color: var(--ink-dim);
-    background: var(--bg-field);
+  .agent-card {
+    padding: 11px 12px;
+    border-radius: 9px;
+    background: var(--bg-surface);
     border: 1px solid var(--line);
-    border-radius: 8px;
-    padding: 9px 10px;
-    line-height: 1.4;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    transition: all 0.14s ease;
   }
+
+  .agent-card:hover { background: var(--bg-surface-hover); border-color: var(--line-strong); }
+  .agent-card.active {
+    background: linear-gradient(90deg, rgba(225, 29, 72, 0.15), var(--bg-surface));
+    border-color: rgba(225, 29, 72, 0.65);
+  }
+
+  .agent-card strong { display: block; font-size: 0.88rem; font-weight: 600; color: var(--ink); }
+  .agent-card small { display: block; font-size: 0.72rem; color: var(--ink-muted); margin-top: 2px; }
 
   .sidebar-footer {
     display: flex;
@@ -481,10 +372,26 @@
 
   .btn:hover:not(:disabled) { background: var(--bg-surface-hover); border-color: var(--line-strong); }
   .btn:disabled { opacity: 0.55; cursor: not-allowed; }
-  .btn-crimson { background: var(--crimson); border-color: var(--crimson); color: #fff; }
-  .btn-crimson:hover:not(:disabled) { background: #be123c; border-color: #be123c; }
+
+  .btn-crimson {
+    background: var(--crimson);
+    border-color: var(--crimson);
+    color: #fff;
+  }
+
+  .btn-crimson:hover:not(:disabled) {
+    background: #be123c;
+    border-color: #be123c;
+  }
+
   .btn-sm { padding: 5px 9px; font-size: 0.74rem; border-radius: 6px; }
-  .btn-ghost-danger { background: transparent; border-color: transparent; color: var(--ink-muted); padding: 4px 7px; border-radius: 6px; }
+  .btn-ghost-danger {
+    background: transparent;
+    border-color: transparent;
+    color: var(--ink-muted);
+    padding: 4px 7px;
+    border-radius: 6px;
+  }
   .btn-ghost-danger:hover { background: rgba(239, 68, 68, 0.15); color: #fca5a5; }
 
   .field { display: flex; flex-direction: column; gap: 5px; }
@@ -508,7 +415,10 @@
     transition: border-color 0.14s ease;
   }
 
-  .field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--crimson); }
+  .field input:focus, .field select:focus, .field textarea:focus {
+    outline: none;
+    border-color: var(--crimson);
+  }
 
   .main {
     flex: 1;
@@ -533,14 +443,21 @@
   }
 
   .span-2 { grid-column: span 2; }
-  @media (max-width: 900px) { .identity-grid { grid-template-columns: repeat(2, 1fr); } }
+
+  @media (max-width: 900px) {
+    .identity-grid { grid-template-columns: repeat(2, 1fr); }
+    .span-2 { grid-column: span 2; }
+  }
 
   .overview-grid {
     display: grid;
     grid-template-columns: 330px 1fr;
     gap: 18px;
   }
-  @media (max-width: 1180px) { .overview-grid { grid-template-columns: 1fr; } }
+
+  @media (max-width: 1180px) {
+    .overview-grid { grid-template-columns: 1fr; }
+  }
 
   .panel-header {
     display: flex;
@@ -561,7 +478,11 @@
 
   .panel-hint { font-size: 0.72rem; color: var(--ink-dim); }
 
-  .attr-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
+  .attr-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 9px;
+  }
 
   .attr-tile {
     background: var(--bg-surface);
@@ -573,11 +494,31 @@
     flex-direction: column;
     align-items: center;
     gap: 4px;
+    transition: border-color 0.14s ease;
   }
 
-  .attr-label { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.08em; color: var(--ink-muted); cursor: pointer; }
+  .attr-tile:hover { border-color: var(--line-strong); }
+
+  .attr-label {
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--ink-muted);
+    cursor: pointer;
+  }
+
   .attr-label:hover { color: var(--crimson-bright); }
-  .attr-tile input { width: 54px; text-align: center; background: transparent; border: none; color: var(--ink); font-size: 1.35rem; font-weight: 800; }
+
+  .attr-tile input {
+    width: 54px;
+    text-align: center;
+    background: transparent;
+    border: none;
+    color: var(--ink);
+    font-size: 1.35rem;
+    font-weight: 800;
+  }
+
   .attr-tile input:focus { outline: none; color: var(--crimson-bright); }
 
   .attr-roll {
@@ -590,49 +531,117 @@
     padding: 4px 6px;
     border-radius: 6px;
     cursor: pointer;
+    transition: all 0.14s ease;
   }
-  .attr-roll:hover { background: var(--crimson); border-color: var(--crimson); color: #fff; }
 
-  .vitals-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 14px; }
-  @media (max-width: 760px) { .vitals-grid { grid-template-columns: 1fr; } }
+  .attr-roll:hover {
+    background: var(--crimson);
+    border-color: var(--crimson);
+    color: #fff;
+  }
 
-  .vital-card { background: var(--bg-surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
-  .vital-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.07em; }
-  .tag-warn { display: none; font-size: 0.64rem; padding: 2px 6px; border-radius: 4px; background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
-  .meter { height: 7px; background: var(--bg-field); border-radius: 999px; overflow: hidden; margin-bottom: 10px; }
+  .vitals-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  @media (max-width: 760px) {
+    .vitals-grid { grid-template-columns: 1fr; }
+  }
+
+  .vital-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 12px;
+  }
+
+  .vital-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+  }
+
+  .tag-warn {
+    display: none;
+    font-size: 0.64rem;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: rgba(239, 68, 68, 0.18);
+    color: #fca5a5;
+  }
+
+  .meter {
+    height: 7px;
+    background: var(--bg-field);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 10px;
+  }
+
   .meter-bar { height: 100%; transition: width 0.2s ease; border-radius: 999px; }
-  .vital-actions { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+
+  .vital-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
   .vital-nums { display: flex; align-items: center; gap: 4px; color: var(--ink-muted); font-size: 0.8rem; }
-  .vital-nums input { width: 48px; text-align: center; background: var(--bg-field); border: 1px solid var(--line); color: var(--ink); border-radius: 6px; padding: 4px; font-weight: 700; }
+  .vital-nums input {
+    width: 48px;
+    text-align: center;
+    background: var(--bg-field);
+    border: 1px solid var(--line);
+    color: var(--ink);
+    border-radius: 6px;
+    padding: 4px;
+    font-weight: 700;
+  }
 
-  .defenses-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
-  @media (max-width: 760px) { .defenses-grid { grid-template-columns: repeat(2, 1fr); } }
+  .defenses-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
 
-  .tab-strip { display: flex; gap: 6px; flex-wrap: wrap; border-bottom: 1px solid var(--line); padding-bottom: 10px; }
-  .tab-trigger { background: var(--bg-elevated); border: 1px solid var(--line); color: var(--ink-muted); padding: 8px 14px; border-radius: 8px; font-size: 0.82rem; font-weight: 600; cursor: pointer; }
-  .tab-trigger:hover { color: var(--ink); border-color: var(--line-strong); }
-  .tab-trigger.active { background: var(--crimson); border-color: var(--crimson); color: #fff; }
+  @media (max-width: 760px) {
+    .defenses-grid { grid-template-columns: repeat(2, 1fr); }
+  }
 
-  .modal-tab-strip {
+  .tab-strip {
     display: flex;
     gap: 6px;
     flex-wrap: wrap;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 10px;
   }
 
-  .modal-tab-btn {
-    background: var(--bg-field);
+  .tab-trigger {
+    background: var(--bg-elevated);
     border: 1px solid var(--line);
     color: var(--ink-muted);
-    padding: 6px 12px;
-    border-radius: 7px;
-    font-size: 0.76rem;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 0.82rem;
     font-weight: 600;
     cursor: pointer;
     transition: all 0.14s ease;
   }
 
-  .modal-tab-btn:hover { color: var(--ink); border-color: var(--line-strong); }
-  .modal-tab-btn.active { background: var(--crimson); border-color: var(--crimson); color: #fff; }
+  .tab-trigger:hover { color: var(--ink); border-color: var(--line-strong); }
+  .tab-trigger.active {
+    background: var(--crimson);
+    border-color: var(--crimson);
+    color: #fff;
+  }
 
   .tab-pane { display: none; }
   .tab-pane.active { display: block; }
@@ -640,21 +649,35 @@
   .selector-bar {
     display: flex;
     align-items: center;
-    gap: 9px;
+    gap: 10px;
     flex-wrap: wrap;
     background: var(--bg-surface);
     border: 1px solid var(--line);
     border-radius: 10px;
     padding: 11px 12px;
-    margin-bottom: 12px;
+    margin-bottom: 14px;
   }
 
-  .selector-bar label { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-muted); }
-  .selector-bar select, .selector-bar input { background: var(--bg-field); border: 1px solid var(--line); color: var(--ink); border-radius: 8px; padding: 6px 10px; font-size: 0.82rem; }
+  .selector-bar label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--ink-muted);
+  }
+
+  .selector-bar select, .selector-bar input {
+    background: var(--bg-field);
+    border: 1px solid var(--line);
+    color: var(--ink);
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 0.82rem;
+  }
 
   .crit-pill {
-    font-size: 0.7rem;
-    padding: 3px 8px;
+    font-size: 0.72rem;
+    padding: 4px 8px;
     border-radius: 6px;
     background: rgba(225, 29, 72, 0.14);
     border: 1px solid rgba(225, 29, 72, 0.35);
@@ -662,25 +685,12 @@
     font-weight: 700;
   }
 
-  .origin-info {
-    background: var(--bg-surface);
-    border: 1px solid var(--line);
-    border-left: 3px solid var(--san);
-    border-radius: 9px;
-    padding: 9px 12px;
-    font-size: 0.78rem;
-    color: var(--ink-muted);
-    grid-column: 1 / -1;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    flex-wrap: wrap;
+  .skills-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+    gap: 8px;
   }
 
-  .origin-info strong { color: var(--ink); }
-
-  .skills-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 8px; }
   .skill-item {
     display: grid;
     grid-template-columns: 1fr 56px 96px 48px 44px;
@@ -692,9 +702,20 @@
     padding: 7px 10px;
     font-size: 0.82rem;
   }
+
+  .skill-item:hover { border-color: var(--line-strong); }
   .skill-trigger { cursor: pointer; font-weight: 600; color: var(--ink); }
   .skill-trigger:hover { color: var(--crimson-bright); }
-  .skill-item select, .skill-item input { background: var(--bg-field); border: 1px solid var(--line); color: var(--ink); border-radius: 6px; padding: 4px; font-size: 0.75rem; width: 100%; }
+  .skill-item select, .skill-item input {
+    background: var(--bg-field);
+    border: 1px solid var(--line);
+    color: var(--ink);
+    border-radius: 6px;
+    padding: 4px;
+    font-size: 0.75rem;
+    width: 100%;
+  }
+
   .skill-mod { text-align: center; font-weight: 800; color: var(--ink); font-size: 0.8rem; }
 
   .stack { display: flex; flex-direction: column; gap: 9px; }
@@ -709,8 +730,21 @@
     gap: 8px;
   }
 
-  .entry-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .entry-row input, .entry-row select { background: var(--bg-field); border: 1px solid var(--line); color: var(--ink); border-radius: 7px; padding: 6px 9px; font-size: 0.82rem; }
+  .entry-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .entry-row input, .entry-row select {
+    background: var(--bg-field);
+    border: 1px solid var(--line);
+    color: var(--ink);
+    border-radius: 7px;
+    padding: 6px 9px;
+    font-size: 0.82rem;
+  }
 
   .roll-drawer {
     width: 300px;
@@ -723,12 +757,47 @@
     flex-shrink: 0;
   }
 
-  .dice-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-  .log-stream { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 2px; }
-  .log-card { background: var(--bg-surface); border: 1px solid var(--line); border-left: 3px solid var(--crimson); border-radius: 9px; padding: 9px 11px; }
-  .log-card.crit { border-left-color: var(--ok); background: rgba(16, 185, 129, 0.08); }
-  .log-card.fumble { border-left-color: var(--err); background: rgba(239, 68, 68, 0.08); }
-  .log-meta { display: flex; justify-content: space-between; font-size: 0.7rem; color: var(--ink-dim); margin-bottom: 3px; }
+  .dice-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+
+  .log-stream {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-right: 2px;
+  }
+
+  .log-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--crimson);
+    border-radius: 9px;
+    padding: 9px 11px;
+  }
+
+  .log-card.crit {
+    border-left-color: var(--ok);
+    background: rgba(16, 185, 129, 0.08);
+  }
+
+  .log-card.fumble {
+    border-left-color: var(--err);
+    background: rgba(239, 68, 68, 0.08);
+  }
+
+  .log-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.7rem;
+    color: var(--ink-dim);
+    margin-bottom: 3px;
+  }
+
   .log-action { font-size: 0.78rem; font-weight: 600; color: var(--ink-muted); }
   .log-value { font-size: 1.25rem; font-weight: 800; color: var(--ink); margin: 2px 0; }
   .log-formula { font-size: 0.72rem; color: var(--ink-muted); }
@@ -746,10 +815,10 @@
   <!-- TELA 1: ENTRAR OU CRIAR MESA -->
   <section class="gate-screen" id="gateScreen">
     <div class="gate-card">
-      <div class="gate-badge">● ORDEM PARANORMAL // VERSÃO 1.0</div>
+      <div class="gate-badge">● ORDEM PARANORMAL // VERSÃO 0.7</div>
       <div class="gate-heading">
         <h1 class="display" id="gateTitle">Entrar na Mesa</h1>
-        <p id="gateSubtitle">Digite o ID e a senha de uma mesa já existente para escolher seu papel e personagem.</p>
+        <p id="gateSubtitle">Digite o ID e a senha de uma mesa já existente para escolher seu papel e agente.</p>
       </div>
 
       <div class="mode-switch">
@@ -780,96 +849,29 @@
     </div>
   </section>
 
-  <!-- TELA 2: SELEÇÃO DE PAPEL (MESTRE OU JOGADOR) -->
+  <!-- TELA 2: SELEÇÃO DE PAPEL (MESTRE OU JOGADOR) ANTES DO AGENTE -->
   <section class="gate-screen" id="roleScreen" style="display:none;">
     <div class="gate-card">
       <div class="gate-badge">● MESA: <span class="mono" id="roleRoomLabel">-</span></div>
       <div class="gate-heading">
         <h1 class="display">Quem está acessando?</h1>
-        <p>Escolha o seu papel na mesa para avançar para a seleção ou criação de personagem.</p>
+        <p>Escolha o seu papel na mesa antes de selecionar ou abrir a ficha do agente.</p>
       </div>
 
       <div class="role-grid">
         <button type="button" class="role-option" onclick="selectRole('gm')">
           <strong>Mestre <span class="role-tag">GM</span></strong>
-          <small>Vê todas as rolagens da mesa e acessa o escudo do mestre.</small>
+          <small>Vê todas as rolagens da mesa e gerencia todas as fichas.</small>
         </button>
         <button type="button" class="role-option" onclick="selectRole('player')">
           <strong>Jogador <span class="role-tag" style="background:rgba(56,189,248,0.15); color:#7dd3fc;">Player</span></strong>
-          <small>Vê apenas as próprias rolagens e usa seu personagem.</small>
+          <small>Vê apenas as próprias rolagens e usa a ficha do seu agente.</small>
         </button>
       </div>
 
       <button type="button" class="btn btn-sm" onclick="leaveRoom()">Voltar / Trocar Mesa</button>
     </div>
   </section>
-
-  <!-- TELA 3: SELECIONAR OU CRIAR PERSONAGEM (APÓS GM / PLAYER) -->
-  <section class="gate-screen" id="characterScreen" style="display:none;">
-    <div class="gate-card">
-      <div class="gate-badge">● MESA: <span class="mono" id="charRoomLabel">-</span> • <span id="charRoleLabel">-</span></div>
-      <div class="gate-heading">
-        <h1 class="display">Selecionar ou Criar Personagem</h1>
-        <p>Após confirmar o personagem, ele ficará travado na sessão — para trocar, será necessário sair para a tela de GM / Player.</p>
-      </div>
-
-      <div class="create-inline-box">
-        <div class="field">
-          <label for="newCharName">Criar Novo Personagem</label>
-          <div style="display:flex; gap:8px;">
-            <input type="text" id="newCharName" placeholder="Nome do personagem...">
-            <button type="button" class="btn btn-sm btn-crimson" id="createAndEnterBtn" onclick="createCharacterAndEnter()">Criar e Entrar</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="field">
-        <label>Personagens da Mesa</label>
-        <div class="picker-list" id="characterPickerList"></div>
-      </div>
-
-      <button type="button" class="btn btn-sm" onclick="backToRoleSelect()">Voltar para Seleção de GM / Player</button>
-    </div>
-  </section>
-
-  <!-- JANELA MODAL DE ESCOLHA DE ARMAS -->
-  <div class="modal-backdrop" id="weaponModal" onclick="if(event.target===this) closeWeaponModal()">
-    <div class="modal-card">
-      <div class="modal-header">
-        <div>
-          <span class="panel-title">Escolher Arma por Nível</span>
-          <p class="panel-hint">Após adicionar, a arma entra na sua lista unificada de dano.</p>
-        </div>
-        <button type="button" class="btn btn-sm" onclick="closeWeaponModal()">Fechar</button>
-      </div>
-      <div class="modal-tab-strip" id="weaponModalTabs">
-        <button type="button" class="modal-tab-btn active" onclick="setWeaponModalTier('Simples', this)">Armas Simples</button>
-        <button type="button" class="modal-tab-btn" onclick="setWeaponModalTier('Tática', this)">Armas Táticas</button>
-        <button type="button" class="modal-tab-btn" onclick="setWeaponModalTier('Pesada', this)">Armas Pesadas</button>
-      </div>
-      <div class="modal-body" id="weaponModalBody"></div>
-    </div>
-  </div>
-
-  <!-- JANELA MODAL DE ESCOLHA DE RITUAIS -->
-  <div class="modal-backdrop" id="ritualModal" onclick="if(event.target===this) closeRitualModal()">
-    <div class="modal-card">
-      <div class="modal-header">
-        <div>
-          <span class="panel-title">Escolher Ritual por Círculo</span>
-          <p class="panel-hint">Após adicionar, o ritual fica junto na sua lista unificada de rituais.</p>
-        </div>
-        <button type="button" class="btn btn-sm" onclick="closeRitualModal()">Fechar</button>
-      </div>
-      <div class="modal-tab-strip" id="ritualModalTabs">
-        <button type="button" class="modal-tab-btn active" onclick="setRitualModalCircle('1º', this)">1º Círculo</button>
-        <button type="button" class="modal-tab-btn" onclick="setRitualModalCircle('2º', this)">2º Círculo</button>
-        <button type="button" class="modal-tab-btn" onclick="setRitualModalCircle('3º', this)">3º Círculo</button>
-        <button type="button" class="modal-tab-btn" onclick="setRitualModalCircle('4º', this)">4º Círculo</button>
-      </div>
-      <div class="modal-body" id="ritualModalBody"></div>
-    </div>
-  </div>
 
   <!-- TERMINAL PRINCIPAL -->
   <div class="workspace" id="workspace">
@@ -887,15 +889,19 @@
           <small>Mesa ativa</small>
           <strong class="mono" id="activeRoomLabel">-</strong>
         </div>
-        <button type="button" class="btn btn-sm" onclick="leaveRoom()">Sair da Mesa</button>
+        <button type="button" class="btn btn-sm" onclick="leaveRoom()">Sair</button>
       </div>
 
       <div class="role-banner">
         <span>Papel: <strong id="currentRoleBadge">-</strong></span>
-        <button type="button" class="btn btn-sm" onclick="exitToRoleScreen()">GM / Player</button>
+        <button type="button" class="btn btn-sm" onclick="backToRoleSelect()">Trocar Papel</button>
       </div>
 
-      <div class="locked-char-box" id="lockedCharacterBox"></div>
+      <div id="gmCreateAgentWrap" style="display:flex; flex-direction:column; gap:6px;">
+        <button type="button" class="btn btn-crimson" id="createAgentBtn" onclick="createAgent()">+ Novo Agente</button>
+      </div>
+
+      <div class="agent-list" id="agentList"></div>
 
       <div class="sidebar-footer">
         <button type="button" class="btn btn-sm" id="exportBtn" onclick="exportBackup()">Baixar Backup (.JSON)</button>
@@ -907,13 +913,13 @@
             <small style="display:block; font-size:0.6rem; text-transform:uppercase; letter-spacing:0.06em; color:var(--ink-dim);">Criador</small>
             <strong>Emanuel Porfirio</strong>
           </div>
-          <span class="version-tag mono">Versão 1.0</span>
+          <span class="version-tag mono">Versão 0.7</span>
         </div>
       </div>
     </aside>
 
     <main class="main">
-      <!-- IDENTIDADE & ORIGEM -->
+      <!-- IDENTIDADE -->
       <section class="panel identity-grid">
         <div class="field span-2">
           <label for="f_name">Nome do Personagem</label>
@@ -924,8 +930,8 @@
           <input type="text" id="f_player" onchange="updateField('player', this.value)">
         </div>
         <div class="field">
-          <label for="f_origin">Origem (aplica bônus automático)</label>
-          <select id="f_origin" onchange="applyOriginSelection(this.value)"></select>
+          <label for="f_origin">Origem</label>
+          <input type="text" id="f_origin" onchange="updateField('origin', this.value)">
         </div>
         <div class="field">
           <label for="f_class">Classe</label>
@@ -953,9 +959,6 @@
             <option value="Oficial de Operações">Oficial de Operações</option>
             <option value="Agente de Elite">Agente de Elite</option>
           </select>
-        </div>
-        <div class="origin-info" id="originInfoBar">
-          <span>Selecione uma <strong>Origem</strong> para treinar automaticamente as perícias e adicionar o poder correspondente.</span>
         </div>
       </section>
 
@@ -1066,7 +1069,7 @@
         </div>
       </section>
 
-      <!-- ABAS PRINCIPAIS -->
+      <!-- ABAS -->
       <nav class="tab-strip">
         <button type="button" class="tab-trigger active" onclick="switchTab('skills', this)">Perícias</button>
         <button type="button" class="tab-trigger" onclick="switchTab('damage', this)">Dano</button>
@@ -1092,35 +1095,38 @@
         <div class="skills-grid" id="skillsContainer"></div>
       </section>
 
-      <!-- ABA 2: DANO -->
+      <!-- ABA 2: DANO & ARMAS DE ORDEM -->
       <section class="tab-pane panel" id="tab_damage">
         <div class="panel-header">
-          <span class="panel-title">Arsenal & Rolagem de Dano (Tudo Junto)</span>
+          <span class="panel-title">Arsenal & Rolagem de Dano</span>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button type="button" class="btn btn-sm btn-crimson" onclick="openWeaponModal()">+ Escolher Arma</button>
-            <button type="button" class="btn btn-sm" onclick="addDamageEntry()">+ Dano Manual</button>
+            <button type="button" class="btn btn-sm" onclick="addAllWeaponsToAgent()">+ Carregar Todas as Armas</button>
+            <button type="button" class="btn btn-sm btn-crimson" onclick="addDamageEntry()">+ Dano Manual</button>
           </div>
+        </div>
+
+        <div class="selector-bar">
+          <label for="weaponCatalogSelect">Arma de Ordem:</label>
+          <select id="weaponCatalogSelect" style="min-width:230px;" onchange="syncWeaponPreview()"></select>
+          <span class="crit-pill mono" id="weaponCatalogInfo">1d4 • Margem 19 • x2</span>
+          <button type="button" class="btn btn-sm btn-crimson" onclick="addWeaponFromCatalog()">Adicionar Arma</button>
         </div>
 
         <div class="selector-bar">
           <label for="selectedDamageRoll">Arma / Dano:</label>
           <select id="selectedDamageRoll" style="min-width:190px;" onchange="onSelectDamageChange()"></select>
-          <label for="attackSkillSelect">Acerto:</label>
-          <select id="attackSkillSelect" style="width:110px;">
-            <option value="Luta">Luta (FOR)</option>
-            <option value="Pontaria">Pontaria (AGI)</option>
-          </select>
           <label for="customDamageFormula">Fórmula:</label>
-          <input type="text" class="mono" id="customDamageFormula" placeholder="Ex: 2d8+4" style="width:105px;">
-          <select id="damageMultInput" class="mono" style="width:62px;" title="Multiplicador Crítico">
+          <input type="text" class="mono" id="customDamageFormula" placeholder="Ex: 2d8+4" style="width:125px;">
+          <label for="damageMultInput">Crítico:</label>
+          <select id="damageMultInput" class="mono" style="width:68px;">
             <option value="2">x2</option>
             <option value="3">x3</option>
             <option value="4">x4</option>
           </select>
-          <input type="number" class="mono" id="threatBonusInput" value="0" title="Bônus Margem (ex: -2 reduz 20 para 18)" style="width:58px;">
-          <button type="button" class="btn btn-sm" onclick="rollSelectedWeaponAttack()">Acertar</button>
-          <button type="button" class="btn btn-sm btn-crimson" onclick="rollSelectedDamage(false)">Dano</button>
-          <button type="button" class="btn btn-sm" onclick="rollSelectedDamage(true)">Crítico</button>
+          <label for="threatBonusInput">Bônus Margem:</label>
+          <input type="number" class="mono" id="threatBonusInput" value="0" title="Ex: -2 reduz margem de 20 para 18" style="width:64px;">
+          <button type="button" class="btn btn-sm btn-crimson" onclick="rollSelectedDamage(false)">Rolar Dano</button>
+          <button type="button" class="btn btn-sm" onclick="rollSelectedDamage(true)">Rolar Crítico</button>
         </div>
 
         <div class="stack" id="damageContainer"></div>
@@ -1129,21 +1135,16 @@
       <!-- ABA 3: RITUAIS -->
       <section class="tab-pane panel" id="tab_rituals">
         <div class="panel-header">
-          <span class="panel-title">Grimório & Rituais (Tudo Junto)</span>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button type="button" class="btn btn-sm btn-crimson" onclick="openRitualModal()">+ Escolher Ritual</button>
-            <button type="button" class="btn btn-sm" onclick="addRitual()">+ Ritual Manual</button>
-          </div>
+          <span class="panel-title">Rituais</span>
+          <button type="button" class="btn btn-sm btn-crimson" onclick="addRitual()">+ Novo Ritual</button>
         </div>
-
         <div class="selector-bar">
           <label for="selectedRitualRoll">Ritual:</label>
-          <select id="selectedRitualRoll" style="min-width:190px;" onchange="onSelectRitualChange()"></select>
-          <button type="button" class="btn btn-sm" onclick="rollSelectedRitualSkill()">Acertar (Ocultismo)</button>
-          <input type="text" class="mono" id="ritualDamageFormula" placeholder="Dano (ex: 3d6)" style="width:125px;">
-          <button type="button" class="btn btn-sm btn-crimson" onclick="rollSelectedRitualDamage()">Dano Ritual</button>
+          <select id="selectedRitualRoll" style="min-width:185px;"></select>
+          <button type="button" class="btn btn-sm btn-crimson" onclick="rollSelectedRitualSkill()">Rolar Ocultismo</button>
+          <input type="text" class="mono" id="ritualDamageFormula" placeholder="Dano (ex: 4d6)" style="width:140px;">
+          <button type="button" class="btn btn-sm" onclick="rollSelectedRitualDamage()">Rolar Dano</button>
         </div>
-
         <div class="stack" id="ritualsContainer"></div>
       </section>
 
@@ -1233,151 +1234,52 @@
     { name: "Tecnologia", attr: "INT" }, { name: "Vontade", attr: "PRE" }
   ];
 
-  const ORIGINS_CATALOG = [
-    { name: "", skills: [], power: "", desc: "Nenhuma origem selecionada." },
-    { name: "Acadêmico", skills: ["Ciências", "Investigação"], power: "Saber é Poder", desc: "Ao fazer teste usando INT, pode gastar 2 PE para receber +5." },
-    { name: "Agente de Saúde", skills: ["Intuição", "Medicina"], power: "Técnica Medicinal", desc: "Ao curar um personagem, soma seu INT nos PV curados." },
-    { name: "Amnésico", skills: [], power: "Vislumbres do Passado", desc: "Uma vez por cena, pode gastar 1 PE para +5 em teste de INT/PRE." },
-    { name: "Artista", skills: ["Artes", "Enganação"], power: "Magnum Opus", desc: "Você é famoso por sua obra e recebe +5 em Diplomacia/Enganação com fãs." },
-    { name: "Atleta", skills: ["Acrobacia", "Atletismo"], power: "110%", desc: "Em teste de perícia física (FOR/AGI), gasta 2 PE para receber +5." },
-    { name: "Chef", skills: ["Fortitude", "Profissão"], power: "Ingrediente Secreto", desc: "Pode preparar refeição especial em cena de interlúdio." },
-    { name: "Criminoso", skills: ["Crime", "Furtividade"], power: "O Crime Compensa", desc: "Ao fim de uma missão, escolhe um item extra de categoria menor." },
-    { name: "Cultista Arrependido", skills: ["Ocultismo", "Religião"], power: "Traços do Outro Lado", desc: "Começa com um poder paranormal, mas com metade da Sanidade inicial." },
-    { name: "Desgarrado", skills: ["Fortitude", "Sobrevivência"], power: "Calejado", desc: "Recebe +1 PV a cada 5% de NEX." },
-    { name: "Engenheiro", skills: ["Profissão", "Tecnologia"], power: "Ferramentas Favoritas", desc: "Um item à escolha conta como uma categoria abaixo." },
-    { name: "Executivo", skills: ["Diplomacia", "Profissão"], power: "Processo Otimizado", desc: "Gasta 2 PE em teste de perícia para receber +5." },
-    { name: "Investigador", skills: ["Investigação", "Percepção"], power: "Faro para Pistas", desc: "Uma vez por cena, gasta 1 PE para +5 em teste para procurar pistas." },
-    { name: "Lutador", skills: ["Luta", "Reflexos"], power: "Mão Pesada", desc: "Recebe +2 em rolagens de dano com ataques corpo a corpo." },
-    { name: "Magnata", skills: ["Diplomacia", "Pilotagem"], power: "Patrocinador da Ordem", desc: "Seu limite de crédito é sempre considerado uma categoria acima." },
-    { name: "Mercenário", skills: ["Iniciativa", "Intimidação"], power: "Posição de Combate", desc: "No primeiro turno de combate, gasta 2 PE para uma ação de movimento extra." },
-    { name: "Militar", skills: ["Pontaria", "Tática"], power: "Para Bellum", desc: "Recebe +2 em rolagens de dano com armas de fogo." },
-    { name: "Operário", skills: ["Fortitude", "Profissão"], power: "Ferramenta de Trabalho", desc: "Escolhe uma arma simples/tática como ferramenta (+1 acerto e dano)." },
-    { name: "Policial", skills: ["Percepção", "Pontaria"], power: "Patrulha", desc: "Recebe +2 em Defesa." },
-    { name: "Religioso", skills: ["Religião", "Vontade"], power: "Acalentar", desc: "Recebe +5 em Religião para acalmar e soma +1d6 na cura de Sanidade." },
-    { name: "Servidor Público", skills: ["Intuição", "Vontade"], power: "Espírito Cívico", desc: "Ao ajudar um aliado, gasta 1 PE para aumentar o bônus em +2." },
-    { name: "Teórico da Conspiração", skills: ["Investigação", "Ocultismo"], power: "Eu Já Sabia", desc: "Ganha resistência a dano mental igual ao seu INT." },
-    { name: "T.I.", skills: ["Investigação", "Tecnologia"], power: "Motor de Busca", desc: "Com acesso à internet, gasta 2 PE para substituir teste por Tecnologia." },
-    { name: "Trabalhador Rural", skills: ["Adestramento", "Sobrevivência"], power: "Desbravador", desc: "Não sofre penalidade em terreno difícil e gasta 2 PE para +5 em Adestramento/Sobrevivência." },
-    { name: "Trambiqueiro", skills: ["Crime", "Enganação"], power: "Impostor", desc: "Uma vez por cena, gasta 2 PE para substituir teste de perícia por Enganação." },
-    { name: "Universitário", skills: ["Atualidades", "Investigação"], power: "Dedicação", desc: "Recebe +1 PE permanente e +1 no limite de PE por turno." },
-    { name: "Vítima", skills: ["Reflexos", "Vontade"], power: "Cicatrizes Psicológicas", desc: "Recebe +1 Sanidade a cada 5% de NEX." }
-  ];
-
   const WEAPON_CATALOG = [
-    { tier: "Simples", name: "Faca", formula: "1d4", critRange: 19, critMult: 2, type: "Corte", skill: "Luta" },
-    { tier: "Simples", name: "Martelo", formula: "1d6", critRange: 20, critMult: 2, type: "Impacto", skill: "Luta" },
-    { tier: "Simples", name: "Punhal", formula: "1d4", critRange: 19, critMult: 3, type: "Perfuração", skill: "Luta" },
-    { tier: "Simples", name: "Bastão", formula: "1d6", critRange: 20, critMult: 2, type: "Impacto", skill: "Luta" },
-    { tier: "Simples", name: "Machete", formula: "1d6", critRange: 19, critMult: 2, type: "Corte", skill: "Luta" },
-    { tier: "Simples", name: "Lança", formula: "1d6", critRange: 20, critMult: 2, type: "Perfuração", skill: "Luta" },
-    { tier: "Simples", name: "Cajado", formula: "1d6", critRange: 20, critMult: 2, type: "Impacto", skill: "Luta" },
-    { tier: "Simples", name: "Arco", formula: "1d6", critRange: 20, critMult: 3, type: "Perfuração", skill: "Pontaria" },
-    { tier: "Simples", name: "Besta", formula: "1d8", critRange: 19, critMult: 2, type: "Perfuração", skill: "Pontaria" },
-    { tier: "Simples", name: "Estilingue", formula: "1d4", critRange: 20, critMult: 2, type: "Impacto", skill: "Pontaria" },
-    { tier: "Simples", name: "Pistola", formula: "1d12", critRange: 18, critMult: 2, type: "Balístico", skill: "Pontaria" },
-    { tier: "Simples", name: "Revólver", formula: "2d6", critRange: 19, critMult: 3, type: "Balístico", skill: "Pontaria" },
-    { tier: "Simples", name: "Fuzil de Caça", formula: "2d8", critRange: 19, critMult: 3, type: "Balístico", skill: "Pontaria" },
-    { tier: "Tática", name: "Machadinha", formula: "1d6", critRange: 20, critMult: 3, type: "Corte", skill: "Luta" },
-    { tier: "Tática", name: "Nunchaku", formula: "1d8", critRange: 20, critMult: 2, type: "Impacto", skill: "Luta" },
-    { tier: "Tática", name: "Corrente", formula: "1d8", critRange: 20, critMult: 2, type: "Impacto", skill: "Luta" },
-    { tier: "Tática", name: "Espada", formula: "1d8", critRange: 19, critMult: 2, type: "Corte", skill: "Luta" },
-    { tier: "Tática", name: "Florete", formula: "1d6", critRange: 18, critMult: 2, type: "Perfuração", skill: "Luta" },
-    { tier: "Tática", name: "Machado", formula: "1d8", critRange: 20, critMult: 3, type: "Corte", skill: "Luta" },
-    { tier: "Tática", name: "Maça", formula: "2d4", critRange: 20, critMult: 2, type: "Impacto", skill: "Luta" },
-    { tier: "Tática", name: "Acha", formula: "1d12", critRange: 20, critMult: 3, type: "Corte", skill: "Luta" },
-    { tier: "Tática", name: "Gadanho", formula: "2d4", critRange: 20, critMult: 4, type: "Corte", skill: "Luta" },
-    { tier: "Tática", name: "Katana", formula: "1d10", critRange: 19, critMult: 2, type: "Corte", skill: "Luta" },
-    { tier: "Tática", name: "Marreta", formula: "3d4", critRange: 20, critMult: 2, type: "Impacto", skill: "Luta" },
-    { tier: "Tática", name: "Montante", formula: "2d6", critRange: 19, critMult: 2, type: "Corte", skill: "Luta" },
-    { tier: "Tática", name: "Motoserra", formula: "3d6", critRange: 20, critMult: 2, type: "Corte", skill: "Luta" },
-    { tier: "Tática", name: "Arco Composto", formula: "1d10", critRange: 20, critMult: 3, type: "Perfuração", skill: "Pontaria" },
-    { tier: "Tática", name: "Balestra", formula: "1d12", critRange: 19, critMult: 2, type: "Perfuração", skill: "Pontaria" },
-    { tier: "Tática", name: "Submetralhadora", formula: "2d6", critRange: 19, critMult: 3, type: "Balístico", skill: "Pontaria" },
-    { tier: "Tática", name: "Espingarda", formula: "4d6", critRange: 20, critMult: 3, type: "Balístico", skill: "Pontaria" },
-    { tier: "Tática", name: "Fuzil de Assalto", formula: "2d10", critRange: 19, critMult: 3, type: "Balístico", skill: "Pontaria" },
-    { tier: "Tática", name: "Fuzil de Precisão", formula: "2d10", critRange: 19, critMult: 3, type: "Balístico", skill: "Pontaria" },
-    { tier: "Pesada", name: "Bazuca", formula: "10d8", critRange: 20, critMult: 2, type: "Impacto", skill: "Pontaria" },
-    { tier: "Pesada", name: "Lança-Chamas", formula: "6d6", critRange: 20, critMult: 2, type: "Fogo", skill: "Pontaria" },
-    { tier: "Pesada", name: "Metralhadora", formula: "2d12", critRange: 19, critMult: 3, type: "Balístico", skill: "Pontaria" }
-  ];
-
-  const RITUAL_CATALOG = [
-    { circle: "1º", name: "Amaldiçoar Arma", element: "Sangue", cost: "1 PE", exec: "Padrão", range: "Toque", damage: "1d6", desc: "Imbui uma arma com elemento (+1d6 de dano)." },
-    { circle: "1º", name: "Armadura de Sangue", element: "Sangue", cost: "1 PE", exec: "Padrão", range: "Pessoal", damage: "", desc: "Recebe +5 em Defesa até o fim da cena." },
-    { circle: "1º", name: "Corpo Adaptado", element: "Sangue", cost: "1 PE", exec: "Padrão", range: "Toque", damage: "", desc: "Torna o alvo imune a calor/frio extremos e asfixia." },
-    { circle: "1º", name: "Distorcer Aparência", element: "Sangue", cost: "1 PE", exec: "Padrão", range: "Pessoal", damage: "", desc: "Altera aparência e concede +10 em Enganação." },
-    { circle: "1º", name: "Fortalecimento Sensorial", element: "Sangue", cost: "1 PE", exec: "Padrão", range: "Pessoal", damage: "", desc: "Recebe +1d20 em Investigação, Luta, Percepção e Pontaria." },
-    { circle: "1º", name: "Ódio Incontrolável", element: "Sangue", cost: "1 PE", exec: "Padrão", range: "Toque", damage: "", desc: "Concede +2 em acerto/dano corpo a corpo e RD 5." },
-    { circle: "1º", name: "Cicatrização", element: "Morte", cost: "1 PE", exec: "Padrão", range: "Toque", damage: "3d8+3", desc: "Cura 3d8+3 PV, mas envelhece o alvo em 1 ano." },
-    { circle: "1º", name: "Decadência", element: "Morte", cost: "1 PE", exec: "Padrão", range: "Toque", damage: "2d8+2", desc: "Causa 2d8+2 de dano de Morte (Fortitude metade)." },
-    { circle: "1º", name: "Definhar", element: "Morte", cost: "1 PE", exec: "Padrão", range: "Curto", damage: "", desc: "Deixa o alvo fatigado ou vulnerável." },
-    { circle: "1º", name: "Espiral da Perdição", element: "Morte", cost: "1 PE", exec: "Padrão", range: "Curto", damage: "", desc: "Alvo sofre -1d20 em testes de ataque." },
-    { circle: "1º", name: "Nuvem de Cinzas", element: "Morte", cost: "1 PE", exec: "Padrão", range: "Médio", damage: "", desc: "Cria nuvem que obscurece a visão." },
-    { circle: "1º", name: "Amaldiçoar Tecnologia", element: "Energia", cost: "1 PE", exec: "Padrão", range: "Toque", damage: "", desc: "Aplica uma modificação temporária a um item." },
-    { circle: "1º", name: "Coincidência Forçada", element: "Energia", cost: "1 PE", exec: "Padrão", range: "Curto", damage: "", desc: "Alvo recebe +2 em testes de perícia." },
-    { circle: "1º", name: "Eletrocussão", element: "Energia", cost: "1 PE", exec: "Padrão", range: "Curto", damage: "3d6", desc: "Causa 3d6 de dano de Energia e deixa vulnerável." },
-    { circle: "1º", name: "Embaralhar", element: "Energia", cost: "1 PE", exec: "Padrão", range: "Pessoal", damage: "", desc: "Cria 3 cópias ilusórias (+6 em Defesa)." },
-    { circle: "1º", name: "Luz", element: "Energia", cost: "1 PE", exec: "Padrão", range: "Curto", damage: "", desc: "Ilumina área em raio de 9m." },
-    { circle: "1º", name: "Polarização Caótica", element: "Energia", cost: "1 PE", exec: "Padrão", range: "Curto", damage: "", desc: "Atrai ou repele objetos metálicos." },
-    { circle: "1º", name: "Compreensão Paranormal", element: "Conhecimento", cost: "1 PE", exec: "Padrão", range: "Toque", damage: "", desc: "Permite compreender qualquer idioma ou escrita." },
-    { circle: "1º", name: "Enfeitiçar", element: "Conhecimento", cost: "1 PE", exec: "Padrão", range: "Curto", damage: "", desc: "Alvo fica prestativo (+10 em Diplomacia)." },
-    { circle: "1º", name: "Ouvir os Sussurros", element: "Conhecimento", cost: "1 PE", exec: "Completa", range: "Pessoal", damage: "", desc: "Faz uma pergunta ao Outro Lado sobre o futuro próximo." },
-    { circle: "1º", name: "Perturbação", element: "Conhecimento", cost: "1 PE", exec: "Padrão", range: "Curto", damage: "", desc: "Dá uma ordem direta ao alvo (Vontade anula)." },
-    { circle: "1º", name: "Tecer Ilusão", element: "Conhecimento", cost: "1 PE", exec: "Padrão", range: "Médio", damage: "", desc: "Cria ilusão visual/sonora simples." },
-    { circle: "1º", name: "Terceiro Olho", element: "Conhecimento", cost: "1 PE", exec: "Padrão", range: "Pessoal", damage: "", desc: "Permite enxergar auras paranormais." },
-    { circle: "1º", name: "Cinerária", element: "Medo", cost: "1 PE", exec: "Padrão", range: "Curto", damage: "", desc: "Aumenta DT de rituais em +5 dentro da área." },
-    { circle: "2º", name: "Aprimorar Físico", element: "Sangue", cost: "3 PE", exec: "Padrão", range: "Toque", damage: "", desc: "Alvo recebe +1 em FOR ou AGI." },
-    { circle: "2º", name: "Descarnar", element: "Sangue", cost: "3 PE", exec: "Padrão", range: "Toque", damage: "6d8", desc: "Causa 6d8 de dano de Corte/Sangue e sangramento." },
-    { circle: "2º", name: "Hemofagia", element: "Sangue", cost: "3 PE", exec: "Padrão", range: "Toque", damage: "6d6", desc: "Causa 6d6 de dano de Sangue e cura metade." },
-    { circle: "2º", name: "Transfusão Vital", element: "Sangue", cost: "3 PE", exec: "Padrão", range: "Toque", damage: "30", desc: "Transfere até 30 PV seus para um aliado." },
-    { circle: "2º", name: "Desacelerar Impacto", element: "Morte", cost: "3 PE", exec: "Reação", range: "Curto", damage: "", desc: "Reduz dano de queda/projéteis pela metade." },
-    { circle: "2º", name: "Eco Espiral", element: "Morte", cost: "3 PE", exec: "Padrão", range: "Curto", damage: "", desc: "Repete o dano sofrido pelo alvo no último turno." },
-    { circle: "2º", name: "Miasma Entrópico", element: "Morte", cost: "3 PE", exec: "Padrão", range: "Médio", damage: "4d8", desc: "Causa 4d8 de dano Químico e deixa enjoado." },
-    { circle: "2º", name: "Paradoxo", element: "Morte", cost: "3 PE", exec: "Padrão", range: "Médio", damage: "6d6", desc: "Esfera de vácuo causa 6d6 de dano de Morte." },
-    { circle: "2º", name: "Velocidade Mortal", element: "Morte", cost: "3 PE", exec: "Padrão", range: "Toque", damage: "", desc: "Concede uma ação de movimento extra por turno." },
-    { circle: "2º", name: "Chamas do Caos", element: "Energia", cost: "3 PE", exec: "Padrão", range: "Curto", damage: "4d6", desc: "Manipula fogo e causa 4d6 de dano de Fogo." },
-    { circle: "2º", name: "Contenção Fantasmagórica", element: "Energia", cost: "3 PE", exec: "Padrão", range: "Médio", damage: "", desc: "Laços de energia imobilizam o alvo." },
-    { circle: "2º", name: "Dissonância Acústica", element: "Energia", cost: "3 PE", exec: "Padrão", range: "Médio", damage: "", desc: "Anula sons e impede fala/conjuração na área." },
-    { circle: "2º", name: "Sopro do Caos", element: "Energia", cost: "3 PE", exec: "Padrão", range: "Médio", damage: "", desc: "Manipula ar/vento para empurrar ou derrubar." },
-    { circle: "2º", name: "Tela de Ruído", element: "Energia", cost: "3 PE", exec: "Padrão", range: "Pessoal", damage: "", desc: "Concede 30 PV temporários." },
-    { circle: "2º", name: "Aprimorar Mente", element: "Conhecimento", cost: "3 PE", exec: "Padrão", range: "Toque", damage: "", desc: "Alvo recebe +1 em INT ou PRE." },
-    { circle: "2º", name: "Detecção de Ameaças", element: "Conhecimento", cost: "3 PE", exec: "Padrão", range: "Pessoal", damage: "", desc: "Percebe perigos e inimigos próximos automaticamente." },
-    { circle: "2º", name: "Esconder dos Olhos", element: "Conhecimento", cost: "3 PE", exec: "Livre", range: "Pessoal", damage: "", desc: "Fica invisível até o fim do turno." },
-    { circle: "2º", name: "Invadir Mente", element: "Conhecimento", cost: "3 PE", exec: "Padrão", range: "Médio", damage: "6d6", desc: "Causa 6d6 de dano mental e atordoa." },
-    { circle: "2º", name: "Localização", element: "Conhecimento", cost: "3 PE", exec: "Padrão", range: "Pessoal", damage: "", desc: "Encontra a direção de uma pessoa ou objeto." },
-    { circle: "2º", name: "Proteção contra Rituais", element: "Medo", cost: "3 PE", exec: "Padrão", range: "Toque", damage: "", desc: "Concede +5 em resistências contra rituais." },
-    { circle: "3º", name: "Ferver Sangue", element: "Sangue", cost: "6 PE", exec: "Padrão", range: "Curto", damage: "4d8", desc: "Causa 4d8 de dano de Sangue por turno." },
-    { circle: "3º", name: "Forma Monstruosa", element: "Sangue", cost: "6 PE", exec: "Padrão", range: "Pessoal", damage: "2d6", desc: "Transforma o usuário em criatura (+5 ataque/dano, +30 PV temp)." },
-    { circle: "3º", name: "Purgatório", element: "Sangue", cost: "6 PE", exec: "Padrão", range: "Curto", damage: "6d6", desc: "Área de sangue causa 6d6 de dano e vulnerabilidade." },
-    { circle: "3º", name: "Âncora Temporal", element: "Morte", cost: "6 PE", exec: "Padrão", range: "Curto", damage: "", desc: "Impede o alvo de se deslocar voluntariamente." },
-    { circle: "3º", name: "Poeira da Podridão", element: "Morte", cost: "6 PE", exec: "Padrão", range: "Médio", damage: "4d8+16", desc: "Causa 4d8+16 de dano de Morte e impede cura." },
-    { circle: "3º", name: "Tentáculos de Lodo", element: "Morte", cost: "6 PE", exec: "Padrão", range: "Médio", damage: "4d6", desc: "Tentáculos agarram e causam 4d6 de dano." },
-    { circle: "3º", name: "Zerar Entropia", element: "Morte", cost: "6 PE", exec: "Padrão", range: "Curto", damage: "", desc: "Deixa o alvo paralisado (Vontade reduz)." },
-    { circle: "3º", name: "Convocação Instantânea", element: "Energia", cost: "6 PE", exec: "Padrão", range: "Ilimitado", damage: "", desc: "Teleporta um objeto marcado até você." },
-    { circle: "3º", name: "Salto Fantasma", element: "Energia", cost: "6 PE", exec: "Padrão", range: "Médio", damage: "", desc: "Teleporta o usuário para outro ponto em alcance." },
-    { circle: "3º", name: "Transfigurar Água", element: "Energia", cost: "6 PE", exec: "Padrão", range: "Longo", damage: "", desc: "Manipula grandes volumes de água ou gelo." },
-    { circle: "3º", name: "Transfigurar Terra", element: "Energia", cost: "6 PE", exec: "Padrão", range: "Longo", damage: "", desc: "Manipula terra, pedra e cria barricadas." },
-    { circle: "3º", name: "Alterar Memória", element: "Conhecimento", cost: "6 PE", exec: "Padrão", range: "Toque", damage: "", desc: "Altera ou apaga memórias recentes." },
-    { circle: "3º", name: "Contato Paranormal", element: "Conhecimento", cost: "6 PE", exec: "Completa", range: "Pessoal", damage: "", desc: "Concede 6d6 extras para testes de perícia." },
-    { circle: "3º", name: "Mergulho Mental", element: "Conhecimento", cost: "6 PE", exec: "Padrão", range: "Toque", damage: "", desc: "Lê pensamentos e memórias profundas." },
-    { circle: "3º", name: "Vidência", element: "Conhecimento", cost: "6 PE", exec: "Completa", range: "Ilimitado", damage: "", desc: "Observa um alvo distante." },
-    { circle: "3º", name: "Dissipar Ritual", element: "Medo", cost: "6 PE", exec: "Padrão", range: "Médio", damage: "", desc: "Anula rituais ativos em uma área." },
-    { circle: "4º", name: "Capturar o Coração", element: "Sangue", cost: "10 PE", exec: "Padrão", range: "Curto", damage: "", desc: "Domina completamente as emoções do alvo." },
-    { circle: "4º", name: "Invólucro de Carne", element: "Sangue", cost: "10 PE", exec: "Padrão", range: "Curto", damage: "", desc: "Cria um clone exato de carne para agir por você." },
-    { circle: "4º", name: "Vínculo de Sangue", element: "Sangue", cost: "10 PE", exec: "Padrão", range: "Curto", damage: "", desc: "Divide metade do dano sofrido com o alvo." },
-    { circle: "4º", name: "Convocar o Algoz", element: "Morte", cost: "10 PE", exec: "Padrão", range: "Curto", damage: "", desc: "Manifesta o maior medo do alvo para atacá-lo." },
-    { circle: "4º", name: "Distorção Temporal", element: "Morte", cost: "10 PE", exec: "Padrão", range: "Pessoal", damage: "", desc: "Age por 3 rodadas seguidas fora do tempo." },
-    { circle: "4º", name: "Fim Inevitável", element: "Morte", cost: "10 PE", exec: "Completa", range: "Extremo", damage: "4d6", desc: "Cria um buraco negro que puxa e desintegra." },
-    { circle: "4º", name: "Alterar Destino", element: "Energia", cost: "10 PE", exec: "Reação", range: "Pessoal", damage: "", desc: "Ganha +15 em um teste ou sucesso automático em resistência." },
-    { circle: "4º", name: "Deflagração de Energia", element: "Energia", cost: "10 PE", exec: "Completa", range: "Pessoal", damage: "3d10x10", desc: "Explosão massiva de Energia pura (150 de dano base)." },
-    { circle: "4º", name: "Teletransporte", element: "Energia", cost: "10 PE", exec: "Padrão", range: "Toque", damage: "", desc: "Teleporta você e aliados para lugar conhecido." },
-    { circle: "4º", name: "Controle Mental", element: "Conhecimento", cost: "10 PE", exec: "Padrão", range: "Médio", damage: "", desc: "Controla as ações do alvo como uma marionete." },
-    { circle: "4º", name: "Inexistir", element: "Conhecimento", cost: "10 PE", exec: "Padrão", range: "Toque", damage: "10d12+10", desc: "Apaga o alvo da realidade (10d12+10 de dano)." },
-    { circle: "4º", name: "Possessão", element: "Conhecimento", cost: "10 PE", exec: "Padrão", range: "Longo", damage: "", desc: "Transfere sua consciência para outro corpo." },
-    { circle: "4º", name: "Canalizar o Medo", element: "Medo", cost: "10 PE", exec: "Padrão", range: "Toque", damage: "", desc: "Armazena um ritual de até 3º círculo no alvo." },
-    { circle: "4º", name: "Lâmina do Medo", element: "Medo", cost: "10 PE", exec: "Padrão", range: "Toque", damage: "", desc: "Ataque devastador capaz de levar a 0 PV." },
-    { circle: "4º", name: "Medo Tangível", element: "Medo", cost: "10 PE", exec: "Padrão", range: "Pessoal", damage: "", desc: "Imunidade a condições mentais e ataques mundanos." },
-    { circle: "4º", name: "Presença do Medo", element: "Medo", cost: "10 PE", exec: "Padrão", range: "Pessoal", damage: "5d8", desc: "Aura de terror causa dano mental e atordoa inimigos." }
+    { name: "Faca", formula: "1d4", critRange: 19, critMult: 2, type: "Corte" },
+    { name: "Martelo", formula: "1d6", critRange: 20, critMult: 2, type: "Impacto" },
+    { name: "Punhal", formula: "1d4", critRange: 19, critMult: 3, type: "Perfuração" },
+    { name: "Bastão", formula: "1d6", critRange: 20, critMult: 2, type: "Impacto" },
+    { name: "Machete", formula: "1d6", critRange: 19, critMult: 2, type: "Corte" },
+    { name: "Lança", formula: "1d6", critRange: 20, critMult: 2, type: "Perfuração" },
+    { name: "Cajado", formula: "1d6", critRange: 20, critMult: 2, type: "Impacto" },
+    { name: "Pregador Pneumático", formula: "1d4", critRange: 20, critMult: 4, type: "Perfuração" },
+    { name: "Arco", formula: "1d6", critRange: 20, critMult: 3, type: "Perfuração" },
+    { name: "Besta", formula: "1d8", critRange: 19, critMult: 2, type: "Perfuração" },
+    { name: "Estilingue", formula: "1d4", critRange: 20, critMult: 2, type: "Impacto" },
+    { name: "Pistola", formula: "1d12", critRange: 18, critMult: 2, type: "Balístico" },
+    { name: "Revólver", formula: "2d6", critRange: 19, critMult: 3, type: "Balístico" },
+    { name: "Revólver Compacto", formula: "2d4", critRange: 19, critMult: 3, type: "Balístico" },
+    { name: "Fuzil de Caça", formula: "2d8", critRange: 19, critMult: 3, type: "Balístico" },
+    { name: "Machadinha", formula: "1d6", critRange: 20, critMult: 3, type: "Corte" },
+    { name: "Nunchaku", formula: "1d8", critRange: 20, critMult: 2, type: "Impacto" },
+    { name: "Baioneta", formula: "1d4", critRange: 19, critMult: 2, type: "Perfuração" },
+    { name: "Faca Tática", formula: "1d6", critRange: 19, critMult: 2, type: "Corte" },
+    { name: "Gancho de Carne", formula: "1d4", critRange: 20, critMult: 4, type: "Perfuração" },
+    { name: "Corrente", formula: "1d8", critRange: 20, critMult: 2, type: "Impacto" },
+    { name: "Espada", formula: "1d8", critRange: 19, critMult: 2, type: "Corte" },
+    { name: "Florete", formula: "1d6", critRange: 18, critMult: 2, type: "Perfuração" },
+    { name: "Machado", formula: "1d8", critRange: 20, critMult: 3, type: "Corte" },
+    { name: "Bastão Policial", formula: "1d6", critRange: 20, critMult: 2, type: "Impacto" },
+    { name: "Picareta", formula: "1d6", critRange: 20, critMult: 4, type: "Perfuração" },
+    { name: "Maça", formula: "2d4", critRange: 20, critMult: 2, type: "Impacto" },
+    { name: "Acha", formula: "1d12", critRange: 20, critMult: 3, type: "Corte" },
+    { name: "Gadanho", formula: "2d4", critRange: 20, critMult: 4, type: "Corte" },
+    { name: "Katana", formula: "1d10", critRange: 19, critMult: 2, type: "Corte" },
+    { name: "Marreta", formula: "3d4", critRange: 20, critMult: 2, type: "Impacto" },
+    { name: "Montante", formula: "2d6", critRange: 19, critMult: 2, type: "Corte" },
+    { name: "Motoserra", formula: "3d6", critRange: 20, critMult: 2, type: "Corte" },
+    { name: "Shuriken", formula: "1d4", critRange: 20, critMult: 2, type: "Perfuração" },
+    { name: "Arco Composto", formula: "1d10", critRange: 20, critMult: 3, type: "Perfuração" },
+    { name: "Balestra", formula: "1d12", critRange: 19, critMult: 2, type: "Perfuração" },
+    { name: "Submetralhadora", formula: "2d6", critRange: 19, critMult: 3, type: "Balístico" },
+    { name: "Pistola Pesada", formula: "2d8", critRange: 18, critMult: 2, type: "Balístico" },
+    { name: "Espingarda", formula: "4d6", critRange: 20, critMult: 3, type: "Balístico" },
+    { name: "Fuzil de Assalto", formula: "2d10", critRange: 19, critMult: 3, type: "Balístico" },
+    { name: "Espingarda de Cano Duplo", formula: "4d6", critRange: 20, critMult: 3, type: "Balístico" },
+    { name: "Fuzil de Precisão", formula: "2d10", critRange: 19, critMult: 3, type: "Balístico" },
+    { name: "Bazuca", formula: "10d8", critRange: 20, critMult: 2, type: "Impacto" },
+    { name: "Lança-Chamas", formula: "6d6", critRange: 20, critMult: 2, type: "Fogo" },
+    { name: "Metralhadora", formula: "2d12", critRange: 19, critMult: 3, type: "Balístico" }
   ];
 
   let db = null;
@@ -1386,11 +1288,8 @@
   let userRole = null;
   let agents = [];
   let activeId = localStorage.getItem("ordem_active_agent") || null;
-  let characterLocked = false;
   let combatants = [];
   let unsubs = [];
-  let modalWeaponTier = "Simples";
-  let modalRitualCircle = "1º";
 
   try {
     const app = initializeApp(firebaseConfig);
@@ -1424,13 +1323,6 @@
     el.textContent = "";
   }
 
-  function hideAllScreens() {
-    document.getElementById("gateScreen").style.display = "none";
-    document.getElementById("roleScreen").style.display = "none";
-    document.getElementById("characterScreen").style.display = "none";
-    document.getElementById("workspace").classList.remove("active");
-  }
-
   window.setGateMode = (mode) => {
     gateMode = mode;
     clearAlert();
@@ -1441,7 +1333,7 @@
 
     if (mode === "enter") {
       document.getElementById("gateTitle").textContent = "Entrar na Mesa";
-      document.getElementById("gateSubtitle").textContent = "Digite o ID e a senha de uma mesa já existente para escolher seu papel e personagem.";
+      document.getElementById("gateSubtitle").textContent = "Digite o ID e a senha de uma mesa já existente para escolher seu papel e agente.";
       document.getElementById("gateSubmitBtn").textContent = "Continuar";
     } else {
       document.getElementById("gateTitle").textContent = "Criar Nova Mesa";
@@ -1473,7 +1365,7 @@
       peTurn: 1, pvCur: 20, pvMax: 20, peCur: 2, peMax: 2, sanCur: 12, sanMax: 12,
       def: 11, block: 0, dodge: 11, move: "9m",
       skills,
-      damages: [{ name: "Faca", formula: "1d4", critRange: 19, critMult: 2, type: "Corte", skill: "Luta", tier: "Simples" }],
+      damages: [{ name: "Faca", formula: "1d4", critRange: 19, critMult: 2, type: "Corte" }],
       rituals: [],
       powers: [],
       inventory: [],
@@ -1511,102 +1403,29 @@
   }
 
   function showRoleScreen(cleanId, passHash) {
-    clearSubs();
-    characterLocked = false;
-    userRole = null;
-    localStorage.removeItem("ordem_user_role");
-    localStorage.removeItem("ordem_char_locked");
     roomId = cleanId;
     localStorage.setItem("ordem_room_id", cleanId);
     localStorage.setItem("ordem_room_pass_hash", passHash);
     document.getElementById("roleRoomLabel").textContent = cleanId;
-    hideAllScreens();
+    document.getElementById("gateScreen").style.display = "none";
+    document.getElementById("workspace").classList.remove("active");
     document.getElementById("roleScreen").style.display = "flex";
   }
 
-  async function loadRoomAgentsOnce() {
-    if (!db || !roomId) return [];
-    const snap = await getDocs(collection(db, "mesas", roomId, "agentes"));
-    const list = [];
-    snap.forEach(d => list.push(d.data()));
-    list.sort((a, b) => (a.name || "").localeCompare(b.name || ""));
-    return list;
-  }
-
-  function renderCharacterPicker() {
-    const container = document.getElementById("characterPickerList");
-    if (!container) return;
-    if (!agents.length) {
-      container.innerHTML = `<div class="panel-hint">Nenhum personagem cadastrado ainda. Crie um acima para entrar.</div>`;
-      return;
-    }
-    container.innerHTML = agents.map(a => `
-      <div class="picker-item" onclick="confirmCharacterSelection('${a.id}')">
-        <div>
-          <strong>${a.name || "Sem Nome"}</strong>
-          <small>${a.class || "Combatente"} • NEX ${a.nex ?? 5}%${a.origin ? " • " + a.origin : ""}</small>
-        </div>
-        <button type="button" class="btn btn-sm btn-crimson">Selecionar</button>
-      </div>
-    `).join("");
-  }
-
-  async function showCharacterScreen() {
-    clearSubs();
-    characterLocked = false;
-    localStorage.removeItem("ordem_char_locked");
-    document.getElementById("charRoomLabel").textContent = roomId || "-";
-    document.getElementById("charRoleLabel").textContent = isGM() ? "Mestre (GM)" : "Jogador (Player)";
-    document.getElementById("newCharName").value = "";
-    hideAllScreens();
-    document.getElementById("characterScreen").style.display = "flex";
-
-    try {
-      agents = await loadRoomAgentsOnce();
-      renderCharacterPicker();
-    } catch (e) {
-      console.error("Erro ao carregar personagens:", e);
-    }
-  }
-
-  window.selectRole = async (role) => {
+  window.selectRole = (role) => {
     userRole = role;
     localStorage.setItem("ordem_user_role", role);
-    await showCharacterScreen();
-  };
-
-  window.backToRoleSelect = () => {
-    showRoleScreen(roomId, localStorage.getItem("ordem_room_pass_hash") || "");
-  };
-
-  window.exitToRoleScreen = () => {
-    if (!confirm("Para trocar de personagem ou de papel, você sairá para a tela de seleção de Mestre / Jogador. Continuar?")) return;
-    showRoleScreen(roomId, localStorage.getItem("ordem_room_pass_hash") || "");
-  };
-
-  window.confirmCharacterSelection = (id) => {
-    if (!id) return;
-    activeId = id;
-    characterLocked = true;
-    localStorage.setItem("ordem_active_agent", activeId);
-    localStorage.setItem("ordem_char_locked", "1");
+    document.getElementById("roleScreen").style.display = "none";
     openWorkspace();
   };
 
-  window.createCharacterAndEnter = async () => {
-    const input = document.getElementById("newCharName");
-    const rawName = (input.value || "").trim();
-    const charName = rawName || `Agente ${agents.length + 1}`;
-    const btn = document.getElementById("createAndEnterBtn");
-    btn.disabled = true;
-    try {
-      const ag = defaultAgent(charName);
-      agents.push(ag);
-      await saveAgentToCloud(ag);
-      confirmCharacterSelection(ag.id);
-    } finally {
-      btn.disabled = false;
-    }
+  window.backToRoleSelect = () => {
+    clearSubs();
+    userRole = null;
+    localStorage.removeItem("ordem_user_role");
+    document.getElementById("workspace").classList.remove("active");
+    document.getElementById("roleRoomLabel").textContent = roomId || "-";
+    document.getElementById("roleScreen").style.display = "flex";
   };
 
   function applyRolePermissions() {
@@ -1616,6 +1435,7 @@
     badge.className = gm ? "role-badge-gm" : "role-badge-player";
 
     document.getElementById("gmTabBtn").style.display = gm ? "inline-flex" : "none";
+    document.getElementById("createAgentBtn").style.display = gm ? "inline-flex" : "none";
     document.getElementById("exportBtn").style.display = gm ? "inline-flex" : "none";
     document.getElementById("importBtn").style.display = gm ? "inline-flex" : "none";
     document.getElementById("clearLogBtn").style.display = gm ? "inline-flex" : "none";
@@ -1623,167 +1443,15 @@
 
     const activeTab = document.querySelector(".tab-pane.active");
     if (!gm && activeTab && activeTab.id === "tab_gm") {
-      switchTab("skills", document.querySelector(".tab-trigger"));
+      const skillsBtn = document.querySelector(".tab-trigger");
+      switchTab("skills", skillsBtn);
     }
   }
-
-  function initOriginSelect() {
-    const sel = document.getElementById("f_origin");
-    if (!sel) return;
-    sel.innerHTML = ORIGINS_CATALOG.map(o =>
-      `<option value="${o.name}">${o.name || "Sem Origem"}</option>`
-    ).join("");
-  }
-
-  window.applyOriginSelection = async (originName) => {
-    const ag = activeAgent();
-    if (!ag) return;
-    ag.origin = originName;
-    const orig = ORIGINS_CATALOG.find(o => o.name === originName);
-    if (orig && orig.name) {
-      ag.skills = ag.skills || {};
-      orig.skills.forEach(skName => {
-        if (!ag.skills[skName]) {
-          const def = SKILL_DEFS.find(s => s.name === skName);
-          ag.skills[skName] = { attr: def ? def.attr : "INT", train: 5, bonus: 0 };
-        } else if ((Number(ag.skills[skName].train) || 0) < 5) {
-          ag.skills[skName].train = 5;
-        }
-      });
-      ag.powers = ag.powers || [];
-      if (orig.power && !ag.powers.some(p => p.name === orig.power)) {
-        ag.powers.push({ name: orig.power, source: `Origem (${orig.name})`, desc: orig.desc });
-      }
-    }
-    renderAll();
-    await saveAgentToCloud(ag);
-  };
-
-  /* MODAL DE ARMAS */
-  window.openWeaponModal = () => {
-    document.getElementById("weaponModal").classList.add("open");
-    renderWeaponModalItems();
-  };
-
-  window.closeWeaponModal = () => {
-    document.getElementById("weaponModal").classList.remove("open");
-  };
-
-  window.setWeaponModalTier = (tier, btn) => {
-    modalWeaponTier = tier;
-    document.querySelectorAll("#weaponModalTabs .modal-tab-btn").forEach(b => b.classList.remove("active"));
-    if (btn) btn.classList.add("active");
-    renderWeaponModalItems();
-  };
-
-  function renderWeaponModalItems() {
-    const body = document.getElementById("weaponModalBody");
-    const list = WEAPON_CATALOG.filter(w => w.tier === modalWeaponTier);
-    body.innerHTML = list.map((w, idx) => `
-      <div class="pick-item">
-        <div>
-          <div class="pick-item-top">
-            <strong>${w.name}</strong>
-            <span class="crit-pill mono">${w.formula}</span>
-          </div>
-          <div class="pick-meta" style="margin-top:6px;">
-            <span class="panel-hint mono">${w.type}</span>
-            <span class="panel-hint mono">• Margem ${w.critRange}/x${w.critMult}</span>
-            <span class="panel-hint mono">• ${w.skill}</span>
-          </div>
-        </div>
-        <button type="button" class="btn btn-sm btn-crimson" onclick="pickWeaponFromModal('${w.tier}', ${idx})">Adicionar Arma</button>
-      </div>
-    `).join("");
-  }
-
-  window.pickWeaponFromModal = async (tier, idx) => {
-    const ag = activeAgent();
-    if (!ag) return;
-    const list = WEAPON_CATALOG.filter(w => w.tier === tier);
-    const w = list[idx];
-    if (!w) return;
-    ag.damages = ag.damages || [];
-    ag.damages.push({
-      name: w.name,
-      formula: w.formula,
-      critRange: w.critRange,
-      critMult: w.critMult,
-      type: w.type,
-      skill: w.skill || "Luta",
-      tier: w.tier
-    });
-    renderAll();
-    closeWeaponModal();
-    await saveAgentToCloud(ag);
-  };
-
-  /* MODAL DE RITUAIS */
-  window.openRitualModal = () => {
-    document.getElementById("ritualModal").classList.add("open");
-    renderRitualModalItems();
-  };
-
-  window.closeRitualModal = () => {
-    document.getElementById("ritualModal").classList.remove("open");
-  };
-
-  window.setRitualModalCircle = (circle, btn) => {
-    modalRitualCircle = circle;
-    document.querySelectorAll("#ritualModalTabs .modal-tab-btn").forEach(b => b.classList.remove("active"));
-    if (btn) btn.classList.add("active");
-    renderRitualModalItems();
-  };
-
-  function renderRitualModalItems() {
-    const body = document.getElementById("ritualModalBody");
-    const list = RITUAL_CATALOG.filter(r => r.circle === modalRitualCircle);
-    body.innerHTML = list.map((r, idx) => `
-      <div class="pick-item">
-        <div>
-          <div class="pick-item-top">
-            <strong>${r.name}</strong>
-            <span class="crit-pill mono">${r.element} • ${r.cost}</span>
-          </div>
-          <div class="pick-meta" style="margin-top:4px;">
-            <span class="panel-hint mono">${r.circle} Círculo</span>
-            <span class="panel-hint mono">• ${r.range}</span>
-            ${r.damage ? `<span class="panel-hint mono">• Dano ${r.damage}</span>` : ""}
-          </div>
-          <p style="margin-top:6px;">${r.desc}</p>
-        </div>
-        <button type="button" class="btn btn-sm btn-crimson" onclick="pickRitualFromModal('${r.circle}', ${idx})">Adicionar Ritual</button>
-      </div>
-    `).join("");
-  }
-
-  window.pickRitualFromModal = async (circle, idx) => {
-    const ag = activeAgent();
-    if (!ag) return;
-    const list = RITUAL_CATALOG.filter(r => r.circle === circle);
-    const r = list[idx];
-    if (!r) return;
-    ag.rituals = ag.rituals || [];
-    ag.rituals.push({
-      name: r.name,
-      element: r.element,
-      circle: r.circle,
-      cost: r.cost,
-      exec: r.exec,
-      range: r.range,
-      damage: r.damage || "",
-      desc: r.desc || ""
-    });
-    renderAll();
-    closeRitualModal();
-    await saveAgentToCloud(ag);
-  };
 
   function openWorkspace() {
-    initOriginSelect();
+    initWeaponCatalogSelect();
     applyRolePermissions();
     document.getElementById("activeRoomLabel").textContent = roomId;
-    hideAllScreens();
     document.getElementById("workspace").classList.add("active");
     startListeners();
   }
@@ -1809,14 +1477,26 @@
       const pHash = await hashPassword(pass);
 
       if (gateMode === "create") {
-        if (pass !== passConfirm) { showAlert("As senhas não coincidem."); return; }
-        if (metaSnap.exists()) { showAlert("Já existe uma mesa com esse ID. Troque para 'Entrar em Mesa' ou escolha outro ID."); return; }
+        if (pass !== passConfirm) {
+          showAlert("As senhas não coincidem.");
+          return;
+        }
+        if (metaSnap.exists()) {
+          showAlert("Já existe uma mesa com esse ID. Troque para 'Entrar em Mesa' ou escolha outro ID.");
+          return;
+        }
         await setDoc(metaRef, { passHash: pHash, createdAt: Date.now() });
         showRoleScreen(cleanId, pHash);
       } else {
-        if (!metaSnap.exists()) { showAlert("Mesa não encontrada. Confira o ID ou clique em 'Criar Mesa'."); return; }
+        if (!metaSnap.exists()) {
+          showAlert("Mesa não encontrada. Confira o ID ou clique em 'Criar Mesa'.");
+          return;
+        }
         const storedHash = metaSnap.data()?.passHash;
-        if (storedHash && storedHash !== pHash) { showAlert("Senha incorreta para esta mesa."); return; }
+        if (storedHash && storedHash !== pHash) {
+          showAlert("Senha incorreta para esta mesa.");
+          return;
+        }
         showRoleScreen(cleanId, pHash);
       }
     } catch (err) {
@@ -1831,9 +1511,12 @@
     localStorage.removeItem("ordem_room_id");
     localStorage.removeItem("ordem_room_pass_hash");
     localStorage.removeItem("ordem_user_role");
-    localStorage.removeItem("ordem_char_locked");
-    roomId = null; userRole = null; characterLocked = false; agents = []; combatants = [];
-    hideAllScreens();
+    roomId = null;
+    userRole = null;
+    agents = [];
+    combatants = [];
+    document.getElementById("workspace").classList.remove("active");
+    document.getElementById("roleScreen").style.display = "none";
     document.getElementById("gateScreen").style.display = "flex";
     document.getElementById("gateRoomPass").value = "";
     document.getElementById("gateRoomPassConfirm").value = "";
@@ -1853,9 +1536,11 @@
 
         if (list.length === 0) {
           const first = defaultAgent("Agente 01");
-          agents = [first]; activeId = first.id;
+          agents = [first];
+          activeId = first.id;
           localStorage.setItem("ordem_active_agent", activeId);
-          renderAll(); await saveAgentToCloud(first);
+          renderAll();
+          await saveAgentToCloud(first);
           return;
         }
 
@@ -1865,7 +1550,11 @@
           localStorage.setItem("ordem_active_agent", activeId);
         }
         renderAll();
-      }, (err) => { setStatus("error", "Erro"); console.error(err); });
+      }, (err) => {
+        setStatus("error", "Erro");
+        console.error(err);
+      });
+
       unsubs.push(unsubAgents);
 
       if (isGM()) {
@@ -1902,9 +1591,59 @@
           log.appendChild(card);
         });
       }, (err) => console.error(err));
+
       unsubs.push(unsubRolls);
-    } catch (e) { setStatus("error", "Erro de conexão"); }
+    } catch (e) {
+      setStatus("error", "Erro de conexão");
+    }
   }
+
+  function initWeaponCatalogSelect() {
+    const sel = document.getElementById("weaponCatalogSelect");
+    if (!sel) return;
+    sel.innerHTML = WEAPON_CATALOG.map((w, i) =>
+      `<option value="${i}">${w.name} (${w.formula} • ${w.critRange}/x${w.critMult})</option>`
+    ).join("");
+    syncWeaponPreview();
+  }
+
+  window.syncWeaponPreview = () => {
+    const idx = Number(document.getElementById("weaponCatalogSelect").value || 0);
+    const w = WEAPON_CATALOG[idx] || WEAPON_CATALOG[0];
+    document.getElementById("weaponCatalogInfo").textContent = `${w.formula} • Margem ${w.critRange} • x${w.critMult}`;
+  };
+
+  window.addWeaponFromCatalog = async () => {
+    const ag = activeAgent();
+    if (!ag) return;
+    const idx = Number(document.getElementById("weaponCatalogSelect").value || 0);
+    const w = WEAPON_CATALOG[idx];
+    if (!w) return;
+    ag.damages = ag.damages || [];
+    ag.damages.push({
+      name: w.name,
+      formula: w.formula,
+      critRange: w.critRange,
+      critMult: w.critMult,
+      type: w.type
+    });
+    renderAll();
+    await saveAgentToCloud(ag);
+  };
+
+  window.addAllWeaponsToAgent = async () => {
+    const ag = activeAgent();
+    if (!ag) return;
+    ag.damages = WEAPON_CATALOG.map(w => ({
+      name: w.name,
+      formula: w.formula,
+      critRange: w.critRange,
+      critMult: w.critMult,
+      type: w.type
+    }));
+    renderAll();
+    await saveAgentToCloud(ag);
+  };
 
   window.onSelectDamageChange = () => {
     const ag = activeAgent();
@@ -1913,15 +1652,6 @@
     if (!item) return;
     document.getElementById("customDamageFormula").value = item.formula || "";
     document.getElementById("damageMultInput").value = String(item.critMult || 2);
-    if (item.skill) document.getElementById("attackSkillSelect").value = item.skill;
-  };
-
-  window.onSelectRitualChange = () => {
-    const ag = activeAgent();
-    const idx = Number(document.getElementById("selectedRitualRoll").value);
-    const rit = ag && ag.rituals && ag.rituals[idx];
-    if (!rit) return;
-    document.getElementById("ritualDamageFormula").value = rit.damage || "";
   };
 
   function effectiveCritThreshold(baseRange, threatBonus) {
@@ -1930,4 +1660,449 @@
   }
 
   function parseDiceFormula(formula) {
-    const m = (formula || "").replace
+    const m = (formula || "").replace(/\s+/g, "").match(/^(\d+)d(\d+)([+-]\d+)?$/i);
+    if (!m) return null;
+    return {
+      qtd: Math.max(1, Number(m[1])),
+      faces: Math.max(2, Number(m[2])),
+      mod: Number(m[3] || 0)
+    };
+  }
+
+  window.rollDamage = async (formula, label, opts = {}) => {
+    const parsed = parseDiceFormula(formula);
+    if (!parsed) return alert("Use formato como 2d6+3 ou 1d8");
+
+    const mult = opts.isCrit ? Math.max(1, Number(opts.critMult) || 2) : 1;
+    const totalDice = parsed.qtd * mult;
+    const rolls = Array.from({ length: totalDice }, () => Math.floor(Math.random() * parsed.faces) + 1);
+    const sum = rolls.reduce((a, b) => a + b, 0) + parsed.mod;
+    const modStr = parsed.mod >= 0 ? `+${parsed.mod}` : `${parsed.mod}`;
+    const effectiveFormula = `${totalDice}d${parsed.faces}${parsed.mod !== 0 ? modStr : ""}`;
+    const critTag = opts.isCrit ? ` [CRÍTICO x${mult}]` : "";
+    const thresholdText = opts.critRange
+      ? ` • Margem: ${effectiveCritThreshold(opts.critRange, opts.threatBonus)}`
+      : "";
+
+    await publishRoll(
+      `${label}${critTag}`,
+      sum,
+      `${effectiveFormula} → [${rolls.join(", ")}]${parsed.mod !== 0 ? ` ${parsed.mod >= 0 ? "+" : ""}${parsed.mod}` : ""}${thresholdText}`,
+      Boolean(opts.isCrit),
+      false
+    );
+  };
+
+  window.rollSelectedDamage = async (isCrit = false) => {
+    const ag = activeAgent();
+    const idx = Number(document.getElementById("selectedDamageRoll").value);
+    const item = ag && ag.damages && ag.damages[idx];
+    const formula = document.getElementById("customDamageFormula").value.trim() || (item && item.formula) || "";
+    if (!formula) return alert("Cadastre ou digite uma fórmula de dano.");
+
+    const mult = Number(document.getElementById("damageMultInput").value) || (item && item.critMult) || 2;
+    const threatBonus = Number(document.getElementById("threatBonusInput").value) || 0;
+    const critRange = item ? (item.critRange || 20) : 20;
+    const label = item ? item.name : `Dano (${formula})`;
+
+    await rollDamage(formula, label, { isCrit, critMult: mult, critRange, threatBonus });
+  };
+
+  window.createAgent = async () => {
+    if (!isGM()) return alert("Apenas o Mestre pode criar novas fichas na mesa.");
+    const ag = defaultAgent("Agente " + (agents.length + 1));
+    agents.push(ag);
+    activeId = ag.id;
+    localStorage.setItem("ordem_active_agent", activeId);
+    renderAll();
+    await saveAgentToCloud(ag);
+  };
+
+  window.deleteAgent = async (id, e) => {
+    e.stopPropagation();
+    if (!isGM()) return alert("Apenas o Mestre pode excluir fichas.");
+    if (agents.length <= 1) return alert("Mantenha pelo menos uma ficha na mesa.");
+    if (!confirm("Remover esta ficha?")) return;
+    if (db && roomId) await deleteDoc(doc(db, "mesas", roomId, "agentes", id));
+  };
+
+  window.selectAgent = (id) => {
+    activeId = id;
+    localStorage.setItem("ordem_active_agent", id);
+    renderAll();
+    if (!isGM()) startListeners();
+  };
+
+  window.updateField = async (key, val) => { const ag = activeAgent(); if (!ag) return; ag[key] = val; renderAll(); await saveAgentToCloud(ag); };
+  window.updateAttr = async (attr, val) => { const ag = activeAgent(); if (!ag) return; ag.attrs[attr] = Math.max(0, Number(val) || 0); renderAll(); await saveAgentToCloud(ag); };
+  window.updateVital = async (key, val) => { const ag = activeAgent(); if (!ag) return; ag[key] = Number(val) || 0; renderAll(); await saveAgentToCloud(ag); };
+  window.modVital = async (type, delta) => { const ag = activeAgent(); if (!ag) return; ag[type + "Cur"] = Math.max(0, (Number(ag[type + "Cur"]) || 0) + delta); renderAll(); await saveAgentToCloud(ag); };
+  window.updateSkill = async (name, field, val) => { const ag = activeAgent(); if (!ag) return; ag.skills[name][field] = val; renderAll(); await saveAgentToCloud(ag); };
+  window.editList = async (listName, idx, field, val) => { const ag = activeAgent(); if (!ag) return; ag[listName][idx][field] = val; renderAll(); await saveAgentToCloud(ag); };
+  window.removeList = async (listName, idx) => { const ag = activeAgent(); if (!ag) return; ag[listName].splice(idx, 1); renderAll(); await saveAgentToCloud(ag); };
+
+  window.addDamageEntry = async () => {
+    const ag = activeAgent(); if (!ag) return;
+    ag.damages = ag.damages || [];
+    ag.damages.push({ name: "Novo Dano", formula: "1d8+2", critRange: 20, critMult: 2, type: "Impacto" });
+    renderAll(); await saveAgentToCloud(ag);
+  };
+
+  window.addRitual = async () => {
+    const ag = activeAgent(); if (!ag) return;
+    ag.rituals.push({ name: "Novo Ritual", element: "Sangue", circle: "1º", cost: "1 PE", exec: "Padrão", range: "Curto", damage: "2d6", desc: "" });
+    renderAll(); await saveAgentToCloud(ag);
+  };
+
+  window.addPower = async () => { const ag = activeAgent(); if (!ag) return; ag.powers.push({ name: "Nova Habilidade", source: "Classe", desc: "" }); renderAll(); await saveAgentToCloud(ag); };
+  window.addItem = async () => { const ag = activeAgent(); if (!ag) return; ag.inventory.push({ name: "Novo Item", cat: "I", spaces: 1, desc: "" }); renderAll(); await saveAgentToCloud(ag); };
+
+  window.addCombatant = async () => { if (!isGM()) return; combatants.push({ name: "Ameaça", init: 10, pvCur: 40, pvMax: 40, def: 15, notes: "" }); renderGM(); await saveCombatantsToCloud(); };
+  window.editCombatant = async (idx, field, val) => { if (!isGM()) return; combatants[idx][field] = val; await saveCombatantsToCloud(); };
+  window.removeCombatant = async (idx) => { if (!isGM()) return; combatants.splice(idx, 1); renderGM(); await saveCombatantsToCloud(); };
+  window.sortInitiative = async () => { if (!isGM()) return; combatants.sort((a, b) => (Number(b.init) || 0) - (Number(a.init) || 0)); renderGM(); await saveCombatantsToCloud(); };
+
+  async function publishRoll(label, total, detail, crit = false, fumble = false) {
+    const ag = activeAgent();
+    const entry = {
+      author: isGM() ? `Mestre (${ag ? ag.name : "Mesa"})` : (ag ? ag.name : "Jogador"),
+      agentId: ag ? ag.id : null,
+      role: userRole || "player",
+      label, total, detail, crit, fumble,
+      time: new Date().toTimeString().slice(0, 5),
+      ts: Date.now()
+    };
+    if (db && roomId) {
+      try {
+        await addDoc(collection(db, "mesas", roomId, "rolagens"), entry);
+        setStatus("online", "Sincronizado");
+      } catch (e) {
+        setStatus("error", "Erro na rolagem");
+      }
+    }
+  }
+
+  window.rollAttribute = async (attr) => {
+    const ag = activeAgent() || { attrs: { AGI: 1, FOR: 1, INT: 1, PRE: 1, VIG: 1 }, name: "Agente" };
+    const count = Number(ag.attrs[attr]) || 0;
+    const diceCount = count === 0 ? 2 : count;
+    const rolls = Array.from({ length: diceCount }, () => Math.floor(Math.random() * 20) + 1);
+    const chosen = count === 0 ? Math.min(...rolls) : Math.max(...rolls);
+    await publishRoll(`Atributo ${attr}`, chosen, `[${rolls.join(", ")}]`, chosen === 20, chosen === 1);
+  };
+
+  window.rollSkill = async (skillName, extraBonus = 0, customLabel = null) => {
+    const ag = activeAgent() || { attrs: { AGI: 1, FOR: 1, INT: 1, PRE: 1, VIG: 1 }, skills: {}, name: "Agente" };
+    const sk = ag.skills[skillName] || { attr: "AGI", train: 0, bonus: 0 };
+    const count = Number(ag.attrs[sk.attr]) || 0;
+    const diceCount = count === 0 ? 2 : count;
+    const rolls = Array.from({ length: diceCount }, () => Math.floor(Math.random() * 20) + 1);
+    const chosen = count === 0 ? Math.min(...rolls) : Math.max(...rolls);
+    const mod = (Number(sk.train) || 0) + (Number(sk.bonus) || 0) + (Number(extraBonus) || 0);
+    await publishRoll(customLabel || `${skillName} (${sk.attr})`, chosen + mod, `[${rolls.join(", ")}] → ${chosen} + ${mod}`, chosen === 20, chosen === 1);
+  };
+
+  window.rollSelectedSkill = async () => {
+    const skillName = document.getElementById("selectedSkillRoll").value;
+    const extra = Number(document.getElementById("extraSkillBonus").value) || 0;
+    if (!skillName) return;
+    await rollSkill(skillName, extra, extra ? `${skillName} (${extra >= 0 ? "+" + extra : extra})` : null);
+  };
+
+  window.rollSelectedRitualSkill = async () => {
+    const ag = activeAgent();
+    const idx = Number(document.getElementById("selectedRitualRoll").value);
+    const rit = ag && ag.rituals && ag.rituals[idx];
+    await rollSkill("Ocultismo", 0, rit ? `Ocultismo — ${rit.name}` : "Ocultismo");
+  };
+
+  window.rollSelectedRitualDamage = async () => {
+    const ag = activeAgent();
+    const idx = Number(document.getElementById("selectedRitualRoll").value);
+    const rit = ag && ag.rituals && ag.rituals[idx];
+    const formula = document.getElementById("ritualDamageFormula").value.trim() || (rit && rit.damage) || "";
+    if (!formula) return alert("Informe uma fórmula de dano (ex: 3d6).");
+    await rollDamage(formula, rit ? `Ritual: ${rit.name}` : `Dano Ritual (${formula})`);
+  };
+
+  window.rollCustom = async (qtd, faces) => {
+    const rolls = Array.from({ length: qtd }, () => Math.floor(Math.random() * faces) + 1);
+    const sum = rolls.reduce((a, b) => a + b, 0);
+    await publishRoll(`${qtd}d${faces}`, sum, `[${rolls.join(", ")}]`, faces === 20 && sum === 20, faces === 20 && sum === 1);
+  };
+
+  window.promptFormula = () => { const f = prompt("Fórmula (ex: 3d6+4):", "2d6+2"); if (f) rollDamage(f, `Fórmula (${f})`); };
+  window.clearLog = async () => { if (!isGM()) return; if (!confirm("Limpar rolagens da mesa?")) return; if (!db || !roomId) return; const snap = await getDocs(collection(db, "mesas", roomId, "rolagens")); snap.forEach(d => deleteDoc(d.ref)); };
+
+  function syncSelectors(ag) {
+    const skillSel = document.getElementById("selectedSkillRoll");
+    const prevSkill = skillSel.value;
+    skillSel.innerHTML = SKILL_DEFS.map(s => `<option value="${s.name}">${s.name} (${s.attr})</option>`).join("");
+    if (prevSkill && SKILL_DEFS.some(s => s.name === prevSkill)) skillSel.value = prevSkill;
+
+    const dmgSel = document.getElementById("selectedDamageRoll");
+    const prevDmg = dmgSel.value;
+    const damages = (ag && ag.damages) || [];
+    dmgSel.innerHTML = damages.length
+      ? damages.map((d, i) => `<option value="${i}">${d.name} (${d.formula} • ${d.critRange || 20}/x${d.critMult || 2})</option>`).join("")
+      : `<option value="">Sem arma/dano cadastrado</option>`;
+    if (prevDmg !== "" && damages[Number(prevDmg)]) dmgSel.value = prevDmg;
+
+    const ritSel = document.getElementById("selectedRitualRoll");
+    const prevRit = ritSel.value;
+    const rituals = (ag && ag.rituals) || [];
+    ritSel.innerHTML = rituals.length
+      ? rituals.map((r, i) => `<option value="${i}">${r.name} (${r.element})</option>`).join("")
+      : `<option value="">Sem ritual cadastrado</option>`;
+    if (prevRit !== "" && rituals[Number(prevRit)]) ritSel.value = prevRit;
+  }
+
+  function renderAll() {
+    const ag = activeAgent();
+    if (!ag) return;
+    const gm = isGM();
+
+    const list = document.getElementById("agentList");
+    list.innerHTML = "";
+    agents.forEach(a => {
+      const div = document.createElement("div");
+      div.className = "agent-card" + (a.id === ag.id ? " active" : "");
+      div.onclick = () => selectAgent(a.id);
+      const delBtn = gm
+        ? `<button type="button" class="btn-ghost-danger mono" onclick="deleteAgent('${a.id}', event)">✕</button>`
+        : "";
+      div.innerHTML = `
+        <div>
+          <strong>${a.name || "Sem Nome"}</strong>
+          <small>${a.class} • NEX ${a.nex}%</small>
+        </div>
+        ${delBtn}
+      `;
+      list.appendChild(div);
+    });
+
+    ["name", "player", "origin", "class", "trail", "nex", "rank", "peTurn", "def", "block", "dodge", "move", "notes"].forEach(k => {
+      const el = document.getElementById("f_" + k);
+      if (el && document.activeElement !== el) el.value = ag[k] ?? "";
+    });
+
+    ["AGI", "FOR", "INT", "PRE", "VIG"].forEach(a => {
+      const el = document.getElementById("attr_" + a);
+      if (el && document.activeElement !== el) el.value = ag.attrs[a] ?? 1;
+    });
+
+    ["pv", "pe", "san"].forEach(t => {
+      const cur = ag[t + "Cur"] ?? 0;
+      const max = Math.max(1, ag[t + "Max"] ?? 1);
+      const elCur = document.getElementById("v_" + t + "Cur");
+      const elMax = document.getElementById("v_" + t + "Max");
+      if (document.activeElement !== elCur) elCur.value = cur;
+      if (document.activeElement !== elMax) elMax.value = ag[t + "Max"] ?? 1;
+      document.getElementById("bar_" + t).style.width = Math.min(100, Math.max(0, (cur / max) * 100)) + "%";
+      document.getElementById("badge_" + t).style.display = cur <= Math.floor(max / 2) ? "inline-block" : "none";
+    });
+
+    const sc = document.getElementById("skillsContainer");
+    sc.innerHTML = "";
+    SKILL_DEFS.forEach(def => {
+      const sk = (ag.skills && ag.skills[def.name]) || { attr: def.attr, train: 0, bonus: 0 };
+      const total = Number(sk.train) + Number(sk.bonus);
+      const row = document.createElement("div");
+      row.className = "skill-item";
+      row.innerHTML = `
+        <span class="skill-trigger" onclick="rollSkill('${def.name}')">${def.name}</span>
+        <select onchange="updateSkill('${def.name}', 'attr', this.value)">${["AGI","FOR","INT","PRE","VIG"].map(a => `<option value="${a}" ${sk.attr===a?"selected":""}>${a}</option>`).join("")}</select>
+        <select onchange="updateSkill('${def.name}', 'train', Number(this.value))">
+          <option value="0" ${sk.train===0?"selected":""}>Destreinado</option>
+          <option value="5" ${sk.train===5?"selected":""}>Treinado +5</option>
+          <option value="10" ${sk.train===10?"selected":""}>Veterano +10</option>
+          <option value="15" ${sk.train===15?"selected":""}>Expert +15</option>
+        </select>
+        <input type="number" class="mono" value="${sk.bonus}" onchange="updateSkill('${def.name}', 'bonus', Number(this.value))">
+        <span class="skill-mod mono">${total >= 0 ? "+" + total : total}</span>
+      `;
+      sc.appendChild(row);
+    });
+
+    const dc = document.getElementById("damageContainer");
+    dc.innerHTML = "";
+    const threatBonus = Number(document.getElementById("threatBonusInput")?.value || 0);
+    (ag.damages || []).forEach((d, i) => {
+      const cRange = effectiveCritThreshold(d.critRange || 20, threatBonus);
+      const cMult = d.critMult || 2;
+      const card = document.createElement("div");
+      card.className = "entry-card";
+      card.innerHTML = `
+        <div class="entry-row">
+          <input style="flex:2; min-width:140px; font-weight:600;" value="${d.name}" placeholder="Nome" onchange="editList('damages',${i},'name',this.value)">
+          <input class="mono" style="width:95px;" value="${d.formula}" placeholder="2d8+2" onchange="editList('damages',${i},'formula',this.value)">
+          <input type="number" class="mono" style="width:62px;" min="1" max="20" title="Margem base" value="${d.critRange || 20}" onchange="editList('damages',${i},'critRange',Number(this.value))">
+          <select class="mono" style="width:62px;" title="Multiplicador crítico" onchange="editList('damages',${i},'critMult',Number(this.value))">
+            <option value="2" ${cMult===2?"selected":""}>x2</option>
+            <option value="3" ${cMult===3?"selected":""}>x3</option>
+            <option value="4" ${cMult===4?"selected":""}>x4</option>
+          </select>
+          <span class="crit-pill mono">Margem ${cRange}</span>
+          <button type="button" class="btn btn-sm btn-crimson" onclick="rollDamage('${d.formula}', '${d.name}', { isCrit: false, critMult: ${cMult}, critRange: ${d.critRange || 20}, threatBonus: ${threatBonus} })">Dano</button>
+          <button type="button" class="btn btn-sm" onclick="rollDamage('${d.formula}', '${d.name}', { isCrit: true, critMult: ${cMult}, critRange: ${d.critRange || 20}, threatBonus: ${threatBonus} })">Crítico</button>
+          <button type="button" class="btn-ghost-danger mono" onclick="removeList('damages',${i})">✕</button>
+        </div>
+      `;
+      dc.appendChild(card);
+    });
+
+    const rc = document.getElementById("ritualsContainer");
+    rc.innerHTML = "";
+    const colors = { Sangue: "var(--sangue)", Morte: "var(--morte)", Energia: "var(--energia)", Conhecimento: "var(--conhecimento)", Medo: "var(--medo)" };
+    (ag.rituals || []).forEach((r, i) => {
+      const card = document.createElement("div");
+      card.className = "entry-card";
+      card.style.borderLeft = "3px solid " + (colors[r.element] || "var(--line)");
+      card.innerHTML = `
+        <div class="entry-row">
+          <input style="flex:2; font-weight:600;" value="${r.name}" onchange="editList('rituals',${i},'name',this.value)">
+          <select onchange="editList('rituals',${i},'element',this.value)">${["Sangue","Morte","Energia","Conhecimento","Medo"].map(el => `<option value="${el}" ${r.element===el?'selected':''}>${el}</option>`).join("")}</select>
+          <input class="mono" style="width:56px;" value="${r.circle}" onchange="editList('rituals',${i},'circle',this.value)">
+          <input class="mono" style="width:70px;" value="${r.cost}" onchange="editList('rituals',${i},'cost',this.value)">
+          <input class="mono" style="width:85px;" value="${r.damage || ""}" placeholder="3d6" onchange="editList('rituals',${i},'damage',this.value)">
+          <button type="button" class="btn btn-sm" onclick="rollSkill('Ocultismo', 0, 'Ocultismo — ${r.name}')">Teste</button>
+          <button type="button" class="btn-ghost-danger mono" onclick="removeList('rituals',${i})">✕</button>
+        </div>
+        <textarea rows="2" onchange="editList('rituals',${i},'desc',this.value)">${r.desc || ""}</textarea>
+      `;
+      rc.appendChild(card);
+    });
+
+    const pc = document.getElementById("powersContainer");
+    pc.innerHTML = "";
+    (ag.powers || []).forEach((p, i) => {
+      const card = document.createElement("div");
+      card.className = "entry-card";
+      card.innerHTML = `
+        <div class="entry-row">
+          <input style="flex:2; font-weight:600;" value="${p.name}" onchange="editList('powers',${i},'name',this.value)">
+          <input style="flex:1;" value="${p.source}" onchange="editList('powers',${i},'source',this.value)">
+          <button type="button" class="btn-ghost-danger mono" onclick="removeList('powers',${i})">✕</button>
+        </div>
+        <textarea rows="2" onchange="editList('powers',${i},'desc',this.value)">${p.desc || ""}</textarea>
+      `;
+      pc.appendChild(card);
+    });
+
+    const ic = document.getElementById("inventoryContainer");
+    ic.innerHTML = "";
+    let usedSpaces = 0;
+    (ag.inventory || []).forEach((it, i) => {
+      usedSpaces += Number(it.spaces) || 0;
+      const card = document.createElement("div");
+      card.className = "entry-card";
+      card.innerHTML = `
+        <div class="entry-row">
+          <input style="flex:2; font-weight:600;" value="${it.name}" onchange="editList('inventory',${i},'name',this.value)">
+          <input class="mono" style="width:65px;" value="${it.cat}" onchange="editList('inventory',${i},'cat',this.value)">
+          <input type="number" class="mono" style="width:72px;" step="0.5" value="${it.spaces}" onchange="editList('inventory',${i},'spaces',Number(this.value))">
+          <input style="flex:2;" value="${it.desc || ""}" placeholder="Detalhes" onchange="editList('inventory',${i},'desc',this.value)">
+          <button type="button" class="btn-ghost-danger mono" onclick="removeList('inventory',${i})">✕</button>
+        </div>
+      `;
+      ic.appendChild(card);
+    });
+
+    document.getElementById("loadSummary").textContent = `${usedSpaces} / ${Math.max(2, (Number(ag.attrs.FOR) || 0) * 5)}`;
+    syncSelectors(ag);
+  }
+
+  function renderGM() {
+    if (!isGM()) return;
+    const gc = document.getElementById("gmContainer");
+    gc.innerHTML = "";
+    combatants.forEach((c, i) => {
+      const card = document.createElement("div");
+      card.className = "entry-card";
+      card.innerHTML = `
+        <div class="entry-row">
+          <input type="number" class="mono" style="width:64px; text-align:center; font-weight:700;" value="${c.init}" onchange="editCombatant(${i},'init',Number(this.value))">
+          <input style="flex:2; font-weight:600;" value="${c.name}" onchange="editCombatant(${i},'name',this.value)">
+          <span class="panel-hint mono">PV</span>
+          <input type="number" class="mono" style="width:66px;" value="${c.pvCur}" onchange="editCombatant(${i},'pvCur',Number(this.value))">
+          <span class="panel-hint mono">/</span>
+          <input type="number" class="mono" style="width:66px;" value="${c.pvMax}" onchange="editCombatant(${i},'pvMax',Number(this.value))">
+          <span class="panel-hint mono">DEF</span>
+          <input type="number" class="mono" style="width:58px;" value="${c.def}" onchange="editCombatant(${i},'def',Number(this.value))">
+          <input style="flex:2;" value="${c.notes || ""}" placeholder="Observações" onchange="editCombatant(${i},'notes',this.value)">
+          <button type="button" class="btn-ghost-danger mono" onclick="removeCombatant(${i})">✕</button>
+        </div>
+      `;
+      gc.appendChild(card);
+    });
+  }
+
+  window.switchTab = (tabId, btn) => {
+    if (tabId === "gm" && !isGM()) return;
+    document.querySelectorAll(".tab-trigger").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
+    if (btn) btn.classList.add("active");
+    const pane = document.getElementById("tab_" + tabId);
+    if (pane) pane.classList.add("active");
+  };
+
+  window.exportBackup = () => {
+    if (!isGM()) return;
+    const blob = new Blob([JSON.stringify({ roomId, agents, combatants }, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `ordem_mesa_${roomId}_v0.7_backup.json`;
+    a.click();
+  };
+
+  window.importBackup = (ev) => {
+    if (!isGM()) return;
+    const file = ev.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+      try {
+        const data = JSON.parse(e.target.result);
+        if (Array.isArray(data.agents)) {
+          for (const ag of data.agents) await saveAgentToCloud(ag);
+        }
+        if (Array.isArray(data.combatants)) {
+          combatants = data.combatants;
+          await saveCombatantsToCloud();
+        }
+        alert("Backup restaurado com sucesso.");
+      } catch (_) {
+        alert("Arquivo de backup inválido.");
+      }
+    };
+    reader.readAsText(file);
+  };
+
+  async function autoResume() {
+    const savedId = localStorage.getItem("ordem_room_id");
+    const savedHash = localStorage.getItem("ordem_room_pass_hash");
+    const savedRole = localStorage.getItem("ordem_user_role");
+    if (!savedId || !savedHash || !db) return;
+
+    try {
+      const metaSnap = await getDoc(doc(db, "mesas", savedId, "meta", "acesso"));
+      if (metaSnap.exists() && metaSnap.data()?.passHash === savedHash) {
+        roomId = savedId;
+        if (savedRole === "gm" || savedRole === "player") {
+          userRole = savedRole;
+          openWorkspace();
+        } else {
+          showRoleScreen(savedId, savedHash);
+        }
+      } else {
+        localStorage.removeItem("ordem_room_id");
+        localStorage.removeItem("ordem_room_pass_hash");
+        localStorage.removeItem("ordem_user_role");
+      }
+    } catch (_) {}
+  }
+
+  autoResume();
+</script>
+</body>
+</html>
