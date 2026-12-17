@@ -1,32 +1,89 @@
-<script>
-  window.__pendingGateAction = null;
-  window.setGateMode = function(mode) {
-    const enterBtn = document.getElementById("modeEnterBtn");
-    const createBtn = document.getElementById("modeCreateBtn");
-    const confirmWrap = document.getElementById("confirmPassWrap");
-    const confirmInput = document.getElementById("gateRoomPassConfirm");
-    const title = document.getElementById("gateTitle");
-    const subtitle = document.getElementById("gateSubtitle");
-    const submitBtn = document.getElementById("gateSubmitBtn");
-    if (!enterBtn || !createBtn) return;
-    const isCreate = mode === "create";
-    enterBtn.classList.toggle("active", !isCreate);
-    createBtn.classList.toggle("active", isCreate);
-    if (confirmWrap) confirmWrap.style.display = isCreate ? "flex" : "none";
-    if (confirmInput) confirmInput.required = isCreate;
-    if (title) title.textContent = isCreate ? "Criar Nova Mesa" : "Entrar na Mesa";
-    if (subtitle) subtitle.textContent = isCreate
-      ? "Escolha um ID único e defina uma senha para proteger a sua mesa."
-      : "Digite o ID e a senha de uma mesa já existente para escolher seu papel e agente.";
-    if (submitBtn) submitBtn.textContent = isCreate ? "Criar Mesa" : "Continuar";
-  };
-  window.enterOrSeedTestRoom = function() {
-    window.__pendingGateAction = "testRoom";
-    const gateScreen = document.getElementById("gateScreen");
-    const roleScreen = document.getElementById("roleScreen");
-    const roleLabel = document.getElementById("roleRoomLabel");
-    if (roleLabel) roleLabel.textContent = "preparados";
-    if (gateScreen) gateScreen.style.display = "none";
-    if (roleScreen) roleScreen.style.display = "flex";
-  };
-</script>
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
+  <title>O.R.D.E.M. // Mesa</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #09090d;
+      color: #f4f4f6;
+      font-family: system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+    }
+    .card {
+      width: 100%;
+      max-width: 420px;
+      background: #12121a;
+      border: 1px solid #262636;
+      border-radius: 12px;
+      padding: 24px;
+      display: grid;
+      gap: 14px;
+    }
+    input, button {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #2e2e42;
+      font-size: 0.95rem;
+    }
+    input { background: #09090d; color: #fff; }
+    button {
+      background: #e11d48;
+      border-color: #e11d48;
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.sec { background: #1b1b27; border-color: #2e2e42; }
+    #log {
+      font-size: 0.85rem;
+      color: #a1a1b5;
+      background: #09090d;
+      padding: 10px;
+      border-radius: 8px;
+      min-height: 44px;
+    }
+  </style>
+</head>
+<body>
+  <main class="card" id="app">
+    <h1>Entrar na Mesa</h1>
+    <input id="roomId" type="text" placeholder="ID da mesa (ex: preparados)" />
+    <input id="roomPass" type="password" placeholder="Senha" />
+    <button type="button" onclick="entrarMesa()">Entrar</button>
+    <button type="button" class="sec" onclick="entrarTeste()">Entrar na Mesa Teste</button>
+    <div id="log">Pronto.</div>
+  </main>
+
+  <script>
+    window.addEventListener("error", (ev) => {
+      const log = document.getElementById("log");
+      if (log) log.textContent = "Erro: " + ev.message;
+    });
+
+    function entrarMesa() {
+      const id = document.getElementById("roomId").value.trim();
+      const pass = document.getElementById("roomPass").value;
+      const log = document.getElementById("log");
+      if (!id || !pass) {
+        log.textContent = "Preencha o ID e a senha.";
+        return;
+      }
+      log.textContent = "A entrar na mesa '" + id + "'...";
+    }
+
+    function entrarTeste() {
+      document.getElementById("roomId").value = "preparados";
+      document.getElementById("roomPass").value = "simmestre";
+      entrarMesa();
+    }
+  </script>
+</body>
+</html>
